@@ -43,8 +43,7 @@ export class SituationsView {
   draftBanner() {
     return `
       <div class="situations-draft-banner" role="note">
-        <strong>Demo — draft content.</strong>
-        Nothing here is reviewed by scholars yet. The links come from the app's "when to invoke" notes.
+        Each situation links to Names using that Name's "when to invoke" notes.
       </div>
     `;
   }

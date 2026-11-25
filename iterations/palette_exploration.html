@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Color palette exploration for the Names of Allah PWA — 4 harmonized directions, light and dark, WCAG-verified.">
+  <meta name="theme-color" content="#2A5F5C">
+
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/icon.svg?v=17">
+
+  <!-- Fonts (same as the app) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- Parent PWA styles — EXACT cascade order of index.html -->
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/names.css">
+  <link rel="stylesheet" href="../css/memorization.css">
+  <link rel="stylesheet" href="../css/progress.css">
+  <link rel="stylesheet" href="../css/situations.css">
+  <link rel="stylesheet" href="iterations.css">
+  <link rel="stylesheet" href="../css/refine.css">
+
+  <!-- Palette exploration — loaded last, overrides tokens only -->
+  <link rel="stylesheet" href="./palette.css">
+
+  <title>Palette Exploration — 99 Names of Allah</title>
+
+  <!-- Set mode before first paint (explicit data-theme keeps the
+       prefers-color-scheme branch of the parent CSS out of play) -->
+  <script>
+    (function () {
+      var m = localStorage.getItem('palette-mode')
+        || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', m);
+      document.documentElement.setAttribute('data-resolved-theme', m);
+    })();
+  </script>
+
+  <style>
+    /* ---- Studio chrome (this page only, neutral slate — never themed) ---- */
+    .pal-studio-bar {
+      position: sticky; top: 0; z-index: 2000;
+      background: #111827; color: #E5E7EB;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      font-family: var(--font-ui, system-ui, sans-serif);
+    }
+    .pal-studio-inner {
+      max-width: 72rem; margin: 0 auto; padding: 8px 16px;
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .pal-studio-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #9CA3AF; white-space: nowrap;
+    }
+    .pal-tabs { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+    .pal-tab {
+      appearance: none; border: 1px solid rgba(255,255,255,0.18);
+      background: transparent; color: #D1D5DB; cursor: pointer;
+      font: 600 12.5px/1 var(--font-ui, system-ui, sans-serif);
+      padding: 7px 12px; border-radius: 999px;
+    }
+    .pal-tab:hover { border-color: rgba(255,255,255,0.4); }
+    .pal-tab.active { background: #E5E7EB; color: #111827; border-color: #E5E7EB; }
+    .pal-mode {
+      display: flex; border: 1px solid rgba(255,255,255,0.25); border-radius: 999px; overflow: hidden;
+    }
+    .pal-mode button {
+      appearance: none; border: 0; background: transparent; color: #D1D5DB; cursor: pointer;
+      font: 600 12.5px/1 var(--font-ui, system-ui, sans-serif); padding: 7px 14px;
+    }
+    .pal-mode button.active { background: #E5E7EB; color: #111827; }
+    .pal-studio-hide {
+      appearance: none; border: 1px solid rgba(255,255,255,0.25); background: transparent;
+      color: #9CA3AF; cursor: pointer; border-radius: 999px; white-space: nowrap;
+      font: 600 11.5px/1 var(--font-ui, system-ui, sans-serif); padding: 6px 10px;
+    }
+    .pal-studio-hide:hover { color: #E5E7EB; border-color: rgba(255,255,255,0.45); }
+    #palRestore {
+      position: fixed; left: 14px; bottom: 14px; z-index: 2000;
+      appearance: none; border: 1px solid rgba(255,255,255,0.2); background: #111827; color: #D1D5DB;
+      border-radius: 999px; padding: 7px 13px; cursor: pointer;
+      font: 600 12px/1 var(--font-ui, system-ui, sans-serif);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+
+    /* ---- Header color-scheme dropdown (mirrors the shipped homepage-layout menu) ---- */
+    .scheme-switch { position: relative; }
+    .btn-scheme[aria-expanded="true"] { background: var(--bg-hover, rgba(127,127,127,0.12)); }
+    .scheme-menu {
+      position: absolute; top: calc(100% + 8px); right: 0; z-index: 1500;
+      min-width: 300px; max-width: calc(100vw - 24px);
+      background: var(--bg-card); border: 1px solid var(--border-default);
+      border-radius: 12px; padding: 6px;
+      box-shadow: 0 14px 36px var(--shadow-color-lg, rgba(0,0,0,0.18)), 0 2px 8px var(--shadow-color-md, rgba(0,0,0,0.10));
+    }
+    .scheme-menu-title {
+      font: 600 11px/1 var(--font-ui, system-ui, sans-serif); letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--text-tertiary); margin: 6px 10px;
+    }
+    .scheme-option {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      appearance: none; background: transparent; border: 0; border-radius: 8px;
+      padding: 8px 10px; cursor: pointer; text-align: left;
+      font-family: var(--font-ui, system-ui, sans-serif); color: var(--text-primary);
+    }
+    .scheme-option:hover { background: var(--bg-hover, rgba(127,127,127,0.10)); }
+    .scheme-option[aria-checked="true"] { background: var(--bg-subtle, rgba(127,127,127,0.08)); }
+    .scheme-dots { display: flex; flex: 0 0 auto; }
+    .scheme-dots span {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 1px solid rgba(128,128,128,0.35); margin-left: -4px;
+    }
+    .scheme-dots span:first-child { margin-left: 0; }
+    .scheme-option-text { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+    .scheme-option-name { font-size: 13px; font-weight: 600; }
+    .scheme-option-desc { font-size: 11.5px; color: var(--text-tertiary); }
+    .scheme-option-check { flex: 0 0 auto; color: var(--color-primary, #2A5F5C); opacity: 0; }
+    .scheme-option[aria-checked="true"] .scheme-option-check { opacity: 1; }
+
+    /* ---- Spec panel ---- */
+    .pal-spec {
+      max-width: 72rem; margin: 20px auto 0; padding: 0 16px;
+      font-family: var(--font-ui, system-ui, sans-serif);
+    }
+    .pal-spec-card {
+      border: 1px solid var(--border-default); border-radius: 12px;
+      background: var(--bg-card); padding: 14px 16px; margin-bottom: 20px;
+    }
+    .pal-spec h2 { font-size: 15px; margin: 0 0 4px; color: var(--text-primary); }
+    .pal-spec p  { font-size: 13px; margin: 0 0 10px; color: var(--text-secondary); }
+    .pal-swatches { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .pal-swatch { width: 46px; height: 30px; border-radius: 6px; border: 1px solid rgba(128,128,128,0.35); }
+    .pal-swatch-label { font-size: 9.5px; color: var(--text-tertiary); text-align: center; margin-top: 2px; }
+    .pal-swatch-wrap { display: flex; flex-direction: column; align-items: center; }
+    .pal-spec table { border-collapse: collapse; width: 100%; font-size: 11.5px; }
+    .pal-spec th, .pal-spec td { text-align: left; padding: 3px 10px 3px 0; color: var(--text-secondary); }
+    .pal-spec th { color: var(--text-tertiary); font-weight: 600; }
+    .pal-spec .ok { color: var(--success, #2D7A5F); font-weight: 600; }
+    .pal-spec .bad { color: var(--error, #B85C5C); font-weight: 700; }
+    .pal-note {
+      font-size: 12px; color: var(--text-tertiary); border-top: 1px dashed var(--border-default);
+      margin-top: 10px; padding-top: 8px;
+    }
+    details.pal-spec-details summary { cursor: pointer; font-size: 12.5px; color: var(--text-tertiary); }
+    .hidden { display: none; }
+  </style>
+</head>
+
+<body data-palette="teal">
+
+  <!-- ================= Studio bar ================= -->
+  <div class="pal-studio-bar" role="region" aria-label="Palette exploration controls">
+    <div class="pal-studio-inner">
+      <span class="pal-studio-label">Palette study</span>
+      <div class="pal-tabs" role="tablist">
+        <button type="button" class="pal-tab" role="tab" data-palette="baseline">Baseline (shipped)</button>
+        <button type="button" class="pal-tab active" role="tab" data-palette="teal">A · Dusk Teal</button>
+        <button type="button" class="pal-tab" role="tab" data-palette="emerald">B · Emerald</button>
+        <button type="button" class="pal-tab" role="tab" data-palette="lapis">C · Lapis</button>
+        <button type="button" class="pal-tab" role="tab" data-palette="saffron">D · Ink &amp; Saffron</button>
+        <button type="button" class="pal-tab" role="tab" data-palette="burgundy">E · Burgundy</button>
+      </div>
+      <div class="pal-mode" role="group" aria-label="Color mode">
+        <button type="button" id="modeLight">Light</button>
+        <button type="button" id="modeDark">Dark</button>
+      </div>
+      <button type="button" class="pal-studio-hide" id="studioHide" title="Hide this bar when handing the page to test users">Hide for testing</button>
+    </div>
+  </div>
+  <button type="button" id="palRestore" class="hidden">Show palette study</button>
+
+  <!-- ================= Spec panels (static, both modes side by side) ================= -->
+  <div class="pal-spec" id="palSpec"></div>
+
+  <!-- ================= The app markup under review (copied from index.html) ================= -->
+  <a href="#mainContent" class="skip-link">Skip to main content</a>
+
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="header-side">
+          <button class="btn-icon btn-menu" aria-label="Open menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <h1 class="header-title">
+          <a href="#" class="header-link" onclick="return false;">
+            <span class="arabic-small" lang="ar" dir="rtl">أَسْمَاءُ ٱللَّٰهِ ٱلْحُسْنَىٰ</span>
+            <span class="header-subtitle">99 Names of Allah</span>
+          </a>
+        </h1>
+
+        <div class="header-side header-side-end">
+          <!-- Color scheme menu (mirrors the shipped homepage-layout dropdown) -->
+          <div class="scheme-switch">
+            <button class="btn-icon btn-scheme" id="schemeToggle" aria-label="Change color scheme" title="Color scheme" aria-haspopup="true" aria-expanded="false" aria-controls="schemeMenu">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="8.5" cy="9" r="5"/><circle cx="15.5" cy="9" r="5"/><circle cx="12" cy="15.5" r="5"/>
+              </svg>
+            </button>
+            <div class="scheme-menu" id="schemeMenu" role="menu" aria-label="Color scheme" hidden>
+              <p class="scheme-menu-title" aria-hidden="true">Color scheme</p>
+              <button type="button" class="scheme-option" role="menuitemradio" aria-checked="false" data-palette="baseline">
+                <span class="scheme-dots" aria-hidden="true"><span style="background:#2A5F5C"></span><span style="background:#C9A961"></span><span style="background:#0F111A"></span></span>
+                <span class="scheme-option-text">
+                  <span class="scheme-option-name">Classic Teal</span>
+                  <span class="scheme-option-desc">The colors of the app today</span>
+                </span>
+                <svg class="scheme-option-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="scheme-option" role="menuitemradio" aria-checked="true" data-palette="teal">
+                <span class="scheme-dots" aria-hidden="true"><span style="background:#2C6662"></span><span style="background:#C6A962"></span><span style="background:#0E1B1A"></span></span>
+                <span class="scheme-option-text">
+                  <span class="scheme-option-name">Dusk Teal</span>
+                  <span class="scheme-option-desc">Calmer teal on warm paper</span>
+                </span>
+                <svg class="scheme-option-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="scheme-option" role="menuitemradio" aria-checked="false" data-palette="emerald">
+                <span class="scheme-dots" aria-hidden="true"><span style="background:#1F6E4F"></span><span style="background:#C6A962"></span><span style="background:#0B1511"></span></span>
+                <span class="scheme-option-text">
+                  <span class="scheme-option-name">Emerald &amp; Gold</span>
+                  <span class="scheme-option-desc">Rich Prophetic green with gold</span>
+                </span>
+                <svg class="scheme-option-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="scheme-option" role="menuitemradio" aria-checked="false" data-palette="lapis">
+                <span class="scheme-dots" aria-hidden="true"><span style="background:#36488D"></span><span style="background:#C2A45E"></span><span style="background:#0E1220"></span></span>
+                <span class="scheme-option-text">
+                  <span class="scheme-option-name">Lapis &amp; Gold</span>
+                  <span class="scheme-option-desc">Deep blue like Qur'an covers</span>
+                </span>
+                <svg class="scheme-option-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="scheme-option" role="menuitemradio" aria-checked="false" data-palette="saffron">
+                <span class="scheme-dots" aria-hidden="true"><span style="background:#6A5026"></span><span style="background:#C69E4B"></span><span style="background:#141210"></span></span>
+                <span class="scheme-option-text">
+                  <span class="scheme-option-name">Ink &amp; Saffron</span>
+                  <span class="scheme-option-desc">Simple ink with one gold accent</span>
+                </span>
+                <svg class="scheme-option-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="scheme-option" role="menuitemradio" aria-checked="false" data-palette="burgundy">
+                <span class="scheme-dots" aria-hidden="true"><span style="background:#722F3B"></span><span style="background:#C6A962"></span><span style="background:#170F12"></span></span>
+                <span class="scheme-option-text">
+                  <span class="scheme-option-name">Burgundy &amp; Gold</span>
+                  <span class="scheme-option-desc">Deep red and gold, Ottoman style</span>
+                </span>
+                <svg class="scheme-option-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+          </div>
+          <!-- Theme toggle -->
+          <button class="btn-icon btn-theme" id="themeToggle" aria-label="Switch to dark mode" title="Toggle dark mode">
+            <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+              <circle cx="12" cy="12" r="5"/>
+              <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <p class="demo-banner" role="note">
+      <strong>Demo version.</strong> Content is not yet verified by scholars.
+    </p>
+  </header>
+
+  <main class="main" id="mainContent">
+    <div class="container">
+      <section class="iter-pane active" aria-label="Homepage sample">
+
+        <!-- Hero -->
+        <div class="v1-hero">
+          <div class="v1-hero-top">
+            <div class="v1-hero-title-block">
+              <div class="v1-hero-eyebrow">Asma'ul Husna · Shaykh Uthaymeen's 99 Names</div>
+              <h2 class="v1-hero-heading">Know Allah through His Names in every moment of life</h2>
+            </div>
+            <div class="v1-hero-calligraphy" lang="ar" dir="rtl">وَلِلَّهِ ٱلْأَسْمَآءُ ٱلْحُسْنَىٰ فَٱدْعُوهُ بِهَا</div>
+          </div>
+
+          <div class="v1-search-box">
+            <div class="v1-search-input-wrap">
+              <svg class="v1-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input class="v1-search-input" type="search" placeholder="Search a Name, meaning, or life situation (try 'anxious', 'mercy', 'Razzaq')…" autocomplete="off" spellcheck="false">
+              <button type="button" class="v1-search-btn">Browse 99</button>
+            </div>
+          </div>
+
+          <div class="v1-quick-pills">
+            <span class="v1-pill-label">Popular:</span>
+            <button type="button" class="v1-quick-pill"><span class="v1-quick-pill-ar" lang="ar">القَرِيب</span> Al-Qareeb</button>
+            <button type="button" class="v1-quick-pill"><span class="v1-quick-pill-ar" lang="ar">الشَّافِي</span> Ash-Shaafee</button>
+            <button type="button" class="v1-quick-pill"><span class="v1-quick-pill-ar" lang="ar">الرزاقُ</span> Ar-Razzaaq</button>
+            <button type="button" class="v1-quick-pill"><span class="v1-quick-pill-ar" lang="ar">الْوَكِيلُ</span> Al-Wakeel</button>
+          </div>
+        </div>
+
+        <!-- Hadith ribbon -->
+        <details class="compact-hadith-bar" open>
+          <summary class="compact-hadith-summary">
+            <span class="compact-hadith-quote">
+              <strong>Prophetic Promise:</strong>
+              <span>“Allah has ninety-nine Names, one-hundred less one; and he who <mark class="hadith-key">memorized them all by heart</mark> will enter Paradise.”</span>
+            </span>
+            <span class="compact-hadith-toggle">4 Narrations ▾</span>
+          </summary>
+          <div class="compact-hadith-expanded">
+            <div class="compact-hadith-ar-full" lang="ar" dir="rtl">
+              إِنَّ لِلَّهِ تِسْعَةً وَتِسْعِينَ اسْمًا مِائَةً إِلاَّ وَاحِدًا، مَنْ <mark class="hadith-key">أَحْصَاهَا</mark> دَخَلَ الْجَنَّةَ
+            </div>
+            <div class="compact-hadith-narrations">
+              <div class="compact-narration-pills">
+                <button type="button" class="compact-narration-pill active">Bukhari 7392 (Memorized)</button>
+                <button type="button" class="compact-narration-pill">Bukhari 2736 (Knows them)</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Spotlight cards -->
+        <div class="v1-continue-grid">
+          <div class="v1-spotlight-card primary-spotlight">
+            <div class="v1-card-kicker">
+              <span>Name in focus</span>
+              <button type="button" class="v1-shuffle-btn">↻ Shuffle</button>
+            </div>
+            <div class="v1-spotlight-main">
+              <div>
+                <h3 class="v1-spotlight-translit">#54 Al-Qareeb</h3>
+                <p class="v1-spotlight-meaning">The One Who is near to the servants</p>
+                <p class="v1-spotlight-invoke">When you feel distant from Allah or want to feel His closeness in du'a.</p>
+              </div>
+              <div class="v1-spotlight-arabic" lang="ar" dir="rtl">القَرِيب</div>
+            </div>
+            <div class="v1-spotlight-footer">
+              <span class="v1-spotlight-ref">Surah Hud 11:61 · 2 videos</span>
+              <button type="button" class="v1-spotlight-cta">Explore Name →</button>
+            </div>
+          </div>
+
+          <div class="v1-spotlight-card">
+            <div class="v1-card-kicker"><span>Memorise</span></div>
+            <div>
+              <h3 class="v1-spotlight-translit">5 Names / Day</h3>
+              <p class="v1-spotlight-invoke">Flip flashcards for Arabic, meaning, and how each Name shapes your prayer.</p>
+            </div>
+            <div class="v1-spotlight-footer">
+              <span class="v1-spotlight-ref"><strong>12</strong> learning · <strong>7</strong>d streak</span>
+              <button type="button" class="v1-spotlight-cta">Start a session →</button>
+            </div>
+          </div>
+
+          <div class="v1-spotlight-card">
+            <div class="v1-card-kicker">
+              <span>Your progress</span>
+              <button type="button" class="shelf-link">18 saved</button>
+            </div>
+            <div>
+              <h3 class="v1-spotlight-translit">23 / 99 Mastered</h3>
+              <p class="v1-spotlight-invoke">Track your 99-dot mastery grid and review queue.</p>
+            </div>
+            <div class="v1-spotlight-footer">
+              <button type="button" class="v1-spotlight-cta">See all 99 →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Situation shelf -->
+        <div class="v1-shelf-section">
+          <div class="shelf-header">
+            <div class="shelf-title-group">
+              <h3 class="shelf-title">Find your situation</h3>
+              <span class="shelf-subtitle">27 life moments, with the Names to call upon</span>
+            </div>
+            <button type="button" class="shelf-link">All 11 categories →</button>
+          </div>
+
+          <div class="v1-situation-scroller">
+            <article class="v1-sit-card">
+              <div>
+                <span class="v1-sit-cat">Worry &amp; Waiting</span>
+                <h4 class="v1-sit-title">“I am anxious about the future”</h4>
+              </div>
+              <div class="v1-sit-names-preview">
+                <div class="v1-sit-ar-chips">
+                  <span class="v1-sit-ar-chip" lang="ar" title="Al-Wakeel">الْوَكِيلُ</span>
+                  <span class="v1-sit-ar-chip" lang="ar" title="Al-Qaadir">القَادِر</span>
+                </div>
+                <span class="v1-sit-count">4 Names →</span>
+              </div>
+            </article>
+
+            <article class="v1-sit-card">
+              <div>
+                <span class="v1-sit-cat">Money &amp; Provision</span>
+                <h4 class="v1-sit-title">“I lost my job, or money is very tight”</h4>
+              </div>
+              <div class="v1-sit-names-preview">
+                <div class="v1-sit-ar-chips">
+                  <span class="v1-sit-ar-chip" lang="ar" title="Ar-Razzaaq">الرزاقُ</span>
+                  <span class="v1-sit-ar-chip" lang="ar" title="Al-Ghaniyy">الْغَنِيُّ</span>
+                </div>
+                <span class="v1-sit-count">4 Names →</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Featured names grid -->
+        <div class="v1-bottom-split">
+          <div>
+            <div class="shelf-header">
+              <div class="shelf-title-group">
+                <h3 class="shelf-title">Featured Names</h3>
+              </div>
+              <button type="button" class="shelf-link">All 99 Names →</button>
+            </div>
+
+            <div class="v1-mini-names-grid">
+              <button type="button" class="v1-mini-name-card">
+                <div class="v1-mini-left">
+                  <span class="v1-mini-diamond">1</span>
+                  <div class="v1-mini-info">
+                    <p class="v1-mini-translit">Allah</p>
+                    <p class="v1-mini-meaning">The One true God worthy of worship</p>
+                  </div>
+                </div>
+                <span class="v1-mini-arabic" lang="ar" dir="rtl">الله</span>
+              </button>
+
+              <button type="button" class="v1-mini-name-card">
+                <div class="v1-mini-left">
+                  <span class="v1-mini-diamond">30</span>
+                  <div class="v1-mini-info">
+                    <p class="v1-mini-translit">Ar-Rahmaan</p>
+                    <p class="v1-mini-meaning">The Extremely Merciful</p>
+                  </div>
+                </div>
+                <span class="v1-mini-arabic" lang="ar" dir="rtl">الرَّحْمَٰن</span>
+              </button>
+
+              <button type="button" class="v1-mini-name-card">
+                <div class="v1-mini-left">
+                  <span class="v1-mini-diamond">54</span>
+                  <div class="v1-mini-info">
+                    <p class="v1-mini-translit">Al-Qareeb</p>
+                    <p class="v1-mini-meaning">The Near One</p>
+                  </div>
+                </div>
+                <span class="v1-mini-arabic" lang="ar" dir="rtl">القَرِيب</span>
+              </button>
+
+              <button type="button" class="v1-mini-name-card">
+                <div class="v1-mini-left">
+                  <span class="v1-mini-diamond">90</span>
+                  <div class="v1-mini-info">
+                    <p class="v1-mini-translit">Ash-Shaafee</p>
+                    <p class="v1-mini-meaning">The One Who Cures</p>
+                  </div>
+                </div>
+                <span class="v1-mini-arabic" lang="ar" dir="rtl">الشَّافِي</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Name-detail sample: evidence block + verification quote -->
+        <div class="v1-shelf-section">
+          <div class="shelf-header">
+            <div class="shelf-title-group">
+              <h3 class="shelf-title">Inside a Name page</h3>
+              <span class="shelf-subtitle">Evidence block and scholarly quote, as in the detail view</span>
+            </div>
+          </div>
+
+          <div class="v1-spotlight-card primary-spotlight">
+            <div class="v1-card-kicker"><span>Evidence · Al-Qareeb</span></div>
+            <blockquote class="proof-text">
+              <p class="proof-translation">"And to Thamud [We sent] their brother Salih. He said, 'O my people, worship Allah; you have no deity other than Him… His closeness is near.'" </p>
+              <div class="proof-arabic" lang="ar" dir="rtl">وَإِلَىٰ ثَمُودَ أَخَاهُمْ صَالِحًا ۚ قَالَ يَا قَوْمِ اعْبُدُوا اللَّهَ</div>
+              <cite>Surah Hud 11:61</cite>
+            </blockquote>
+            <blockquote class="verification-quote">
+              "Al-Qareeb means the One who is close to His servants, nearer to them than their jugular vein."
+              <div class="verification-quote-ref">— Ibn Kathir, Tafsir (summary)</div>
+            </blockquote>
+          </div>
+        </div>
+
+        <!-- Buttons + filters row -->
+        <div class="v1-shelf-section">
+          <div class="shelf-header">
+            <div class="shelf-title-group">
+              <h3 class="shelf-title">Controls</h3>
+              <span class="shelf-subtitle">Primary, secondary, gold action, filter chips</span>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-primary">Primary action</button>
+            <button type="button" class="btn btn-secondary">Secondary</button>
+            <button type="button" class="v1-search-btn" style="height:2.75rem; padding:0 20px;">Gold action</button>
+            <button type="button" class="browse-filter">All</button>
+            <button type="button" class="browse-filter active">Mercy</button>
+            <button type="button" class="browse-filter">Power</button>
+          </div>
+        </div>
+
+        <p class="text-sm text-muted" style="text-align:center; padding: 24px 0 40px;">
+          Static palette review page — interactions are disabled. Markup copied from <code>index.html</code>.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    /* ---- Spec data (verified by iterations/palette_contrast_check.mjs) ---- */
+    var SPECS = {
+      baseline: {
+        title: 'Baseline — the shipped colors',
+        blurb: 'Light mode is teal + warm paper; dark mode is navy + mint + bright gold (refine.css). Two different identities. Known defect: primary buttons in dark mode are 3.05:1 — below the 4.5:1 WCAG floor.',
+        swL: ['#FDFCF9', '#FFFFFF', '#2A5F5C', '#1C4644', '#D9C291', '#C9A961'],
+        swD: ['#0F111A', '#1D2130', '#5CB89A', '#56A09A', '#C9A961', '#D4B44A'],
+        rows: [
+          ['body text', '16.96', '16.11'], ['secondary text', '11.37', '8.10'],
+          ['tertiary label', '5.27', '5.87'], ['gold label', '4.71', '7.94'],
+          ['btn text (white)', '7.27', '3.05 bad'], ['link / primary', '7.36', '7.87'],
+          ['arabic (large)', '10.45', '7.11'], ['hero eyebrow (gold)', '6.01', '6.17']
+        ],
+        note: 'The 3.05:1 failure is the shipped dark-mode button (white on #56A09A). Every direction below fixes it by splitting button background (--btn-bg) from text-accent teal.'
+      },
+      teal: {
+        title: 'A — Dusk Teal · refined evolution',
+        blurb: 'Keeps the current identity but makes it coherent: warm neutrals instead of pure gray, ONE antique gold ramp (retires #D4AF37 and #B8860B), and a deep teal-ink dark mode so light and dark finally speak the same language. Lowest-risk choice.',
+        swL: ['#FAF9F6', '#FFFFFF', '#2C6662', '#1E4D4A', '#D9C489', '#C6A962'],
+        swD: ['#0E1B1A', '#142523', '#7FBAB3', '#6BABA3', '#D9C489', '#CBB078'],
+        rows: [
+          ['body text', '16.53', '14.92'], ['secondary text', '11.36', '9.33'],
+          ['tertiary label', '5.36', '5.89'], ['gold label', '4.90', '9.26'],
+          ['btn text (white)', '6.60', '8.08'], ['link / primary', '9.00', '8.05'],
+          ['arabic (large)', '9.48', '9.26'], ['hero eyebrow (gold)', '5.51', '6.69']
+        ],
+        note: 'Swatches: light = page / card / teal-600 / teal-700 / gold-300 / gold-400. Dark = page / card / teal-500 / teal-600 / gold-300 / gold-400.'
+      },
+      emerald: {
+        title: 'B — Emerald & Gold · Prophetic green',
+        blurb: 'The green of the Prophet\'s ﷺ banner and the Madinah dome: a warmer, richer green than teal, with the same antique gold. Dark mode is deep forest. Reads most explicitly "Islamic" of the four.',
+        swL: ['#FAFAF7', '#FFFFFF', '#1F6E4F', '#155440', '#D9C489', '#C6A962'],
+        swD: ['#0B1511', '#112019', '#74C39D', '#60B18C', '#D9C489', '#CBB078'],
+        rows: [
+          ['body text', '16.65', '16.02'], ['secondary text', '10.76', '10.30'],
+          ['tertiary label', '5.14', '6.53'], ['gold label', '4.90', '9.81'],
+          ['btn text (white)', '6.17', '7.70'], ['link / primary', '8.46', '8.88'],
+          ['arabic (large)', '8.85', '9.81'], ['hero eyebrow (gold)', '5.14', '7.37']
+        ],
+        note: 'Same gold ramp as A — the two directions differ only in the green hue and its depth.'
+      },
+      lapis: {
+        title: 'C — Lapis & Gold · manuscript illumination',
+        blurb: 'The tazhib pairing of Quranic manuscripts: lapis ultramarine + gold on ivory paper. Keeps the current app\'s navy dark mode but makes it intentional — midnight ink with lapis accents. The most distinctive and ornamental direction.',
+        swL: ['#FAF9F6', '#FFFFFF', '#36488D', '#2A3A6F', '#D5BC85', '#C2A45E'],
+        swD: ['#0E1220', '#151B2C', '#8399D4', '#7D92CB', '#D5BC85', '#CBB379'],
+        rows: [
+          ['body text', '16.35', '15.99'], ['secondary text', '11.14', '10.39'],
+          ['tertiary label', '5.16', '6.58'], ['gold label', '5.20', '9.27'],
+          ['btn text (white)', '8.51', '10.24'], ['link / primary', '10.32', '6.64'],
+          ['arabic (large)', '10.86', '9.27'], ['hero eyebrow (gold)', '5.88', '8.22']
+        ],
+        note: 'Gold here is slightly rosier (#C2A45E vs #C6A962) — the pairing used on actual lapis-and-gold illumination.'
+      },
+      saffron: {
+        title: 'D — Warm Ink & Saffron · single accent',
+        blurb: 'The most minimal: warm ink neutrals with ONE accent — saffron-gold — doing all interactive work. No second hue at all. The calmest, most "paper" feel; tests how far low-clutter can go.',
+        swL: ['#FBF9F5', '#FFFFFF', '#8D6A31', '#6A5026', '#D8B668', '#C69E4B'],
+        swD: ['#141210', '#1C1915', '#D8B668', '#D0AC5C', '#D8B668', '#D8B668'],
+        rows: [
+          ['body text', '15.84', '15.97'], ['secondary text', '10.33', '10.48'],
+          ['tertiary label', '4.90', '6.41'], ['gold label', '4.95', '9.01'],
+          ['btn text (white)', '7.53', '4.95'], ['link / primary', '7.16', '9.62'],
+          ['arabic (large)', '7.53', '9.01'], ['hero eyebrow (gold)', '5.60', '7.84']
+        ],
+        note: 'In dark mode the accent IS the gold — buttons, links and Arabic all share the saffron family.'
+      },
+      burgundy: {
+        title: 'E — Burgundy & Gold · Ottoman lacquer',
+        blurb: 'The other great illumination pairing: madder burgundy + gold on ivory, as in Ottoman bindings and red-ground Qur\'anic illumination. Dark mode is deep burgundy ink with dusty-rose accents. The warmest and most ornate direction.',
+        swL: ['#FAF8F6', '#FFFFFF', '#722F3B', '#5C2430', '#D9C489', '#C6A962'],
+        swD: ['#170F12', '#221419', '#CE8D99', '#C98893', '#DCC08C', '#CBB078'],
+        rows: [
+          ['body text', '16.33', '16.01'], ['secondary text', '11.04', '10.66'],
+          ['tertiary label', '5.29', '6.13'], ['gold label', '5.58', '10.12'],
+          ['btn text (white)', '10.55', '9.79'], ['link / primary', '10.02', '6.67'],
+          ['arabic (large)', '10.62', '10.12'], ['hero eyebrow (gold)', '7.79', '9.26']
+        ],
+        note: 'Same antique gold ramp as A. In dark mode the accent family shifts to dusty rose (#C98893) — softer on the eye than saturated red at night.'
+      }
+    };
+
+    function renderSpec(key) {
+      var s = SPECS[key];
+      var host = document.getElementById('palSpec');
+      var sw = function (hex) {
+        return '<div class="pal-swatch-wrap"><div class="pal-swatch" style="background:' + hex + '"></div></div>';
+      };
+      var rows = s.rows.map(function (r) {
+        var l = r[1].indexOf('bad') > -1 ? '<span class="bad">' + r[1].replace(' bad', '') + ' ⚠ fail</span>' : '<span class="ok">' + r[1] + '</span>';
+        var d = r[2].indexOf('bad') > -1 ? '<span class="bad">' + r[2].replace(' bad', '') + ' ⚠ fail</span>' : '<span class="ok">' + r[2] + '</span>';
+        return '<tr><td>' + r[0] + '</td><td>' + l + '</td><td>' + d + '</td></tr>';
+      }).join('');
+      host.innerHTML =
+        '<div class="pal-spec-card">' +
+          '<h2>' + s.title + '</h2>' +
+          '<p>' + s.blurb + '</p>' +
+          '<div class="pal-swatches">' + s.swL.map(sw).join('') + '</div>' +
+          '<div class="pal-swatches">' + s.swD.map(sw).join('') + '</div>' +
+          '<details class="pal-spec-details" open><summary>Verified WCAG contrast (min 4.5:1, arabic 3:1) — top row light, second row dark swatches</summary>' +
+            '<table><tr><th>Pair</th><th>Light :1</th><th>Dark :1</th></tr>' + rows + '</table>' +
+          '</details>' +
+          '<p class="pal-note">' + s.note + '</p>' +
+        '</div>';
+    }
+
+    /* ---- Controls ---- */
+    var THEME_COLORS = {
+      baseline: { light: '#2A5F5C', dark: '#0F111A' },
+      teal:     { light: '#2C6662', dark: '#0E1B1A' },
+      emerald:  { light: '#1F6E4F', dark: '#0B1511' },
+      lapis:    { light: '#36488D', dark: '#0E1220' },
+      saffron:  { light: '#6A5026', dark: '#141210' },
+      burgundy: { light: '#722F3B', dark: '#170F12' }
+    };
+
+    function setMode(m) {
+      document.documentElement.setAttribute('data-theme', m);
+      document.documentElement.setAttribute('data-resolved-theme', m);
+      localStorage.setItem('palette-mode', m);
+      modeLight.classList.toggle('active', m === 'light');
+      modeDark.classList.toggle('active', m === 'dark');
+      updateThemeIcon();
+      var pal = document.body.getAttribute('data-palette');
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', THEME_COLORS[pal][m]);
+    }
+
+    var modeLight = document.getElementById('modeLight');
+    var modeDark = document.getElementById('modeDark');
+    modeLight.addEventListener('click', function () { setMode('light'); });
+    modeDark.addEventListener('click', function () { setMode('dark'); });
+
+    /* ---- One shared switcher: studio tabs AND header dropdown stay in sync ---- */
+    function setPalette(key, opts) {
+      document.body.setAttribute('data-palette', key);
+      document.querySelectorAll('.pal-tab').forEach(function (t) {
+        var on = t.getAttribute('data-palette') === key;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      document.querySelectorAll('.scheme-option').forEach(function (o) {
+        o.setAttribute('aria-checked', o.getAttribute('data-palette') === key ? 'true' : 'false');
+      });
+      renderSpec(key);
+      setMode(document.documentElement.getAttribute('data-theme') || 'light');
+      if (!(opts && opts.keepScroll)) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.pal-tab').forEach(function (tab) {
+      tab.addEventListener('click', function () { setPalette(tab.getAttribute('data-palette')); });
+    });
+
+    /* ---- Header color-scheme dropdown (open/close + pick) ---- */
+    var schemeToggle = document.getElementById('schemeToggle');
+    var schemeMenu = document.getElementById('schemeMenu');
+    function closeScheme() {
+      schemeMenu.hidden = true;
+      schemeToggle.setAttribute('aria-expanded', 'false');
+    }
+    schemeToggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = schemeMenu.hidden;
+      schemeMenu.hidden = !open;
+      schemeToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.querySelectorAll('.scheme-option').forEach(function (opt) {
+      opt.addEventListener('click', function () {
+        setPalette(opt.getAttribute('data-palette'), { keepScroll: true });
+        closeScheme();
+        schemeToggle.focus();
+      });
+    });
+    document.addEventListener('click', function (e) {
+      if (!schemeMenu.hidden && !schemeMenu.contains(e.target) && !schemeToggle.contains(e.target)) closeScheme();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !schemeMenu.hidden) { closeScheme(); schemeToggle.focus(); }
+    });
+
+    /* ---- Header theme toggle (product behavior, like the shipped app) ---- */
+    var themeToggle = document.getElementById('themeToggle');
+    function updateThemeIcon() {
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      themeToggle.querySelector('.icon-moon').style.display = dark ? 'none' : '';
+      themeToggle.querySelector('.icon-sun').style.display = dark ? '' : 'none';
+      themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+    themeToggle.addEventListener('click', function () {
+      setMode(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    /* ---- Studio bar hide (for handing the page to test users) ---- */
+    var studioBar = document.querySelector('.pal-studio-bar');
+    var palRestore = document.getElementById('palRestore');
+    document.getElementById('studioHide').addEventListener('click', function () {
+      studioBar.classList.add('hidden');
+      palRestore.classList.remove('hidden');
+    });
+    palRestore.addEventListener('click', function () {
+      studioBar.classList.remove('hidden');
+      palRestore.classList.add('hidden');
+    });
+
+    renderSpec('teal');
+    setMode(document.documentElement.getAttribute('data-theme') || 'light');
+  </script>
+</body>
+</html>

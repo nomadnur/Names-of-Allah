@@ -24,7 +24,7 @@ export class ProgressDashboard {
     const statCompletion = document.getElementById('statCompletion');
     const streakCard = document.querySelector('.stat-streak');
 
-    if (!statMastered || !statLearning || !statNew || !statStreak || !statCompletion) {
+    if (!statMastered || !statLearning || !statNew || !statStreak) {
       return;
     }
 
@@ -32,7 +32,7 @@ export class ProgressDashboard {
     statLearning.textContent = stats.totalLearned;
     statNew.textContent = stats.notStarted;
     statStreak.textContent = stats.currentStreak;
-    statCompletion.textContent = `${stats.completionPercentage}%`;
+    if (statCompletion) statCompletion.textContent = `${stats.completionPercentage}%`;
 
     if (streakCard) {
       if (stats.currentStreak > 0) {
@@ -49,12 +49,12 @@ export class ProgressDashboard {
     const progressFillBar = document.getElementById('progressFillBar');
     const progressPercentageLabel = document.getElementById('progressPercentageLabel');
 
-    if (!journeySubtext || !progressTrack || !progressFillBar || !progressPercentageLabel) {
+    if (!journeySubtext || !progressTrack || !progressFillBar) {
       return;
     }
 
     journeySubtext.textContent = `${stats.totalMastered} of 99 names mastered`;
-    progressPercentageLabel.textContent = `${stats.completionPercentage}% of 99 names mastered`;
+    if (progressPercentageLabel) progressPercentageLabel.textContent = `${stats.completionPercentage}% of 99 names mastered`;
     progressTrack.setAttribute('aria-valuenow', String(stats.completionPercentage));
     // Reset width without transition, force reflow, then let CSS transition play
     progressFillBar.style.transition = 'none';
