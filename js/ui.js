@@ -373,6 +373,7 @@ export class UIRenderer {
     // Create modal
     const modal = document.createElement('div');
     modal.className = 'modal';
+    modal.dataset.nameIndex = String(name.index);
     modal.innerHTML = `
       <div class="modal-overlay"></div>
       <div class="modal-content">

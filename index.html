@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="css/situations.css">
   <link rel="stylesheet" href="iterations/iterations.css">
   <link rel="stylesheet" href="css/refine.css">
-  <link rel="stylesheet" href="iterations/palette.css">
+  <link rel="stylesheet" href="css/beta.css">
   <style>
     .studio-theme-btn {
       margin-left: auto;
@@ -110,16 +110,11 @@
   <title>Names of Allah - Asma'ul Husna</title>
 </head>
 <body data-default-iter="v1">
-  <!-- Color-scheme boot (pre-paint): restores the user's palette choice before first paint.
-       'baseline' or an unknown value leaves the shipped CSS fully in charge.
-       data-resolved-theme mirrors app.js's theme resolution (auto = OS preference)
-       because palette.css directions key off the RESOLVED mode, not data-theme. -->
+  <!-- Theme boot (pre-paint): data-resolved-theme mirrors app.js (auto = OS preference). -->
   <script>
     (function () {
-      var s = null, t = null;
-      try { s = localStorage.getItem('color-scheme'); t = localStorage.getItem('theme'); } catch (e) { /* private mode */ }
-      document.body.setAttribute('data-palette',
-        ['teal', 'emerald', 'lapis', 'saffron', 'burgundy'].indexOf(s) > -1 ? s : 'baseline');
+      var t = null;
+      try { t = localStorage.getItem('theme'); } catch (e) { /* private mode */ }
       var dark = t === 'dark' || (t !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.setAttribute('data-resolved-theme', dark ? 'dark' : 'light');
     })();
@@ -195,67 +190,15 @@
                 </span>
                 <svg class="layout-option-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
               </button>
+              <button type="button" class="layout-feedback" id="layoutFeedbackBtn">Which home page do you like best? Tell us</button>
             </div>
           </div>
-          <!-- Color scheme menu (test: pick a palette live; wiring in iterations/scheme.js) -->
-          <div class="scheme-switch">
-            <button class="btn-icon btn-scheme" id="schemeToggle" aria-label="Change color scheme" title="Color scheme" aria-haspopup="true" aria-expanded="false" aria-controls="schemeMenu">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <circle cx="8.5" cy="9" r="5"/><circle cx="15.5" cy="9" r="5"/><circle cx="12" cy="15.5" r="5"/>
-              </svg>
-            </button>
-            <div class="scheme-menu" id="schemeMenu" role="menu" aria-label="Color scheme" hidden>
-              <p class="scheme-menu-title" aria-hidden="true">Color scheme</p>
-              <button type="button" class="scheme-option" role="menuitemradio" aria-checked="true" data-palette="baseline">
-                <span class="scheme-dots" aria-hidden="true"><span style="background:#2A5F5C"></span><span style="background:#C9A961"></span><span style="background:#0F111A"></span></span>
-                <span class="scheme-option-text">
-                  <span class="scheme-option-name">Classic Teal</span>
-                  <span class="scheme-option-desc">The colors of the app today</span>
-                </span>
-                <svg class="scheme-option-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              </button>
-              <button type="button" class="scheme-option" role="menuitemradio" aria-checked="false" data-palette="teal">
-                <span class="scheme-dots" aria-hidden="true"><span style="background:#2C6662"></span><span style="background:#C6A962"></span><span style="background:#0E1B1A"></span></span>
-                <span class="scheme-option-text">
-                  <span class="scheme-option-name">Dusk Teal</span>
-                  <span class="scheme-option-desc">Calmer teal on warm paper</span>
-                </span>
-                <svg class="scheme-option-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              </button>
-              <button type="button" class="scheme-option" role="menuitemradio" aria-checked="false" data-palette="emerald">
-                <span class="scheme-dots" aria-hidden="true"><span style="background:#1F6E4F"></span><span style="background:#C6A962"></span><span style="background:#0B1511"></span></span>
-                <span class="scheme-option-text">
-                  <span class="scheme-option-name">Emerald &amp; Gold</span>
-                  <span class="scheme-option-desc">Rich Prophetic green with gold</span>
-                </span>
-                <svg class="scheme-option-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              </button>
-              <button type="button" class="scheme-option" role="menuitemradio" aria-checked="false" data-palette="lapis">
-                <span class="scheme-dots" aria-hidden="true"><span style="background:#36488D"></span><span style="background:#C2A45E"></span><span style="background:#0E1220"></span></span>
-                <span class="scheme-option-text">
-                  <span class="scheme-option-name">Lapis &amp; Gold</span>
-                  <span class="scheme-option-desc">Deep blue like Qur'an covers</span>
-                </span>
-                <svg class="scheme-option-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              </button>
-              <button type="button" class="scheme-option" role="menuitemradio" aria-checked="false" data-palette="saffron">
-                <span class="scheme-dots" aria-hidden="true"><span style="background:#6A5026"></span><span style="background:#C69E4B"></span><span style="background:#141210"></span></span>
-                <span class="scheme-option-text">
-                  <span class="scheme-option-name">Ink &amp; Saffron</span>
-                  <span class="scheme-option-desc">Simple ink with one gold accent</span>
-                </span>
-                <svg class="scheme-option-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              </button>
-              <button type="button" class="scheme-option" role="menuitemradio" aria-checked="false" data-palette="burgundy">
-                <span class="scheme-dots" aria-hidden="true"><span style="background:#722F3B"></span><span style="background:#C6A962"></span><span style="background:#170F12"></span></span>
-                <span class="scheme-option-text">
-                  <span class="scheme-option-name">Burgundy &amp; Gold</span>
-                  <span class="scheme-option-desc">Deep red and gold, Ottoman style</span>
-                </span>
-                <svg class="scheme-option-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              </button>
-            </div>
-          </div>
+          <!-- Account (optional sign-in; hidden until Firebase is set up in js/config.js) -->
+          <button class="btn-icon btn-account" id="accountToggle" aria-label="Sign in" title="Account" hidden>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+          </button>
         <!-- Theme toggle -->
         <button class="btn-icon btn-theme" id="themeToggle" aria-label="Switch to dark mode" title="Toggle dark mode">
           <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -273,7 +216,7 @@
       </div>
     </div>
     <p class="demo-banner" role="note">
-      <strong>Demo version.</strong> Content is not yet verified by scholars.
+      <strong>Beta version.</strong> Content is still being checked by scholars.
     </p>
   </header>
 
@@ -365,7 +308,7 @@
       </ul>
 
       <div class="nav-footer">
-        <p class="text-sm text-muted">Demo version · v1.29.0</p>
+        <p class="text-sm text-muted">Beta · v1.31.0</p>
         <p class="text-sm text-muted">Based on Shaykh Uthaymeen's list</p>
       </div>
     </div>
@@ -1583,7 +1526,6 @@
   </div>
 
   <!-- Scripts -->
-  <script src="iterations/scheme.js"></script>
   <script src="js/app.js" type="module"></script>
 
 </body>

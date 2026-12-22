@@ -10,6 +10,8 @@ import { ProgressDashboard } from './dashboard.js';
 import { SituationsView } from './situations.js';
 import { VideoGallery } from './gallery.js';
 import { QuranGemsView } from './quranGems.js';
+import { initFeedback, openFeedback } from './feedback.js';
+import { initAccount } from './account.js';
 
 // ==================== Theme ====================
 function getSystemDark() {
@@ -933,6 +935,21 @@ function renderHomepageGemsShelf() {
 }
 
 // ==================== Initialize App ====================
+// ==================== Beta: feedback + optional sign-in ====================
+function feedbackContext() {
+  const modal = document.querySelector('.modal.active[data-name-index]');
+  const nameId = modal ? Number(modal.dataset.nameIndex) : null;
+  const n = nameId ? dataManager.getNameByIndex(nameId) : null;
+  const activeLayout = document.querySelector('.layout-option[aria-checked="true"]');
+  return {
+    view: state.currentView,
+    viewLabel: (VIEW_TITLES[state.currentView] || 'Home').replace(/^[^A-Za-z']+/, ''),
+    nameId,
+    nameLabel: n ? n.transliteration : '',
+    layout: activeLayout ? activeLayout.getAttribute('data-iter') : '',
+  };
+}
+
 async function init() {
 
   // Check online status
@@ -949,6 +966,15 @@ async function init() {
   initHomepageStudio();
   renderHomepageGemsShelf();
   updateStudioStats();
+
+  initFeedback(feedbackContext);
+  initAccount();
+  document.getElementById('layoutFeedbackBtn')?.addEventListener('click', () => {
+    const menu = document.getElementById('layoutMenu');
+    if (menu) menu.hidden = true;
+    document.getElementById('layoutToggle')?.setAttribute('aria-expanded', 'false');
+    openFeedback();
+  });
 
   // Home screen is the main menu, so every visit starts there
   switchView('welcome');

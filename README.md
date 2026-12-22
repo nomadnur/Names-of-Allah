@@ -109,3 +109,19 @@ Currently hosted on nurahmadfurlong.com. To deploy to any static host (Netlify, 
 ---
 
 **Version:** 1.29.0 | **Last updated:** 2026-11-16
+
+## Beta: feedback and sign-in (v1.31.0, 22 Dec 2026)
+
+**Feedback.** A "Feedback" button is on every screen, including inside a Name. Testers give 1–5 stars, tags and a comment. Each row records the screen, the Name, the home page layout, language, platform and app version. No name or email is sent.
+- Setup: make a new Google Sheet with `feedback/apps_script.gs`, then put its `/exec` URL in `js/config.js` → `FEEDBACK_ENDPOINT`.
+- Until then, feedback waits on the phone and is sent later.
+
+**Sign-in (optional).** Email + password with this app's **own** Firebase project (independent of Amalan Harian; same method). Favourites and memorisation progress are saved at `users/{uid}` in Firestore and merged across phones, never erased.
+- Setup: create the Firebase project, turn on Email/Password sign-in and Firestore, publish `firebase/firestore.rules`, add `nurahmadfurlong.com` to authorised domains, then paste the web config into `js/config.js` → `FIREBASE_CONFIG`.
+- With an empty config, the account button is hidden and the app works on the phone only.
+
+**Home page layouts.** The layout menu stays for the beta. Its last line asks testers which layout they like. Pick one from the feedback, then remove the others.
+
+**Removed:** the colour scheme switcher (Classic Teal only).
+
+Test: `node scripts/test_account_merge.mjs`.
