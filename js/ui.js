@@ -224,6 +224,16 @@ export class UIRenderer {
     const name = this.dataManager.getNameByIndex(index);
     if (!name) return;
 
+    // Source line for fields copied from the 21 Dec checked content (verified_sources in names.json)
+    const esc = (t) => String(t || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const srcLine = (field) => {
+      const s = name.verified_sources && name.verified_sources[field];
+      if (!s || !s.author) return '';
+      const label = `${esc(s.author)}, <em>${esc(s.title)}</em>`;
+      const safeUrl = /^https:\/\//.test(s.url || '') ? s.url : '';
+      return `<p class="section-source">Source: ${safeUrl ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">${label}</a>` : label} · being checked</p>`;
+    };
+
     const meaning = this.currentLanguage === 'en'
       ? name.english_meaning
       : name.bahasa_meaning || name.english_meaning;
@@ -466,6 +476,7 @@ export class UIRenderer {
             <section class="detail-section">
               <h3 class="section-title">💭 What to Believe</h3>
               <p class="section-content">${name.aqeedah_belief}</p>
+              ${srcLine('aqeedah_belief')}
             </section>
           ` : ''}
 
@@ -473,6 +484,7 @@ export class UIRenderer {
             <section class="detail-section">
               <h3 class="section-title">🤲 When to Invoke</h3>
               <p class="section-content">${name.when_to_invoke}</p>
+              ${srcLine('when_to_invoke')}
             </section>
           ` : ''}
 
@@ -480,6 +492,7 @@ export class UIRenderer {
             <section class="detail-section">
               <h3 class="section-title">🕌 In Prayer</h3>
               <p class="section-content">${name.salah_usage}</p>
+              ${srcLine('salah_usage')}
             </section>
           ` : ''}
 
@@ -487,6 +500,7 @@ export class UIRenderer {
             <section class="detail-section">
               <h3 class="section-title">🤲 In Dua</h3>
               <p class="section-content">${name.dua_usage}</p>
+              ${srcLine('dua_usage')}
             </section>
           ` : ''}
 
@@ -494,6 +508,7 @@ export class UIRenderer {
             <section class="detail-section">
               <h3 class="section-title">📿 In Remembrance</h3>
               <p class="section-content">${dhikrText}</p>
+              ${srcLine('dhikr_usage')}
             </section>
           ` : ''}
 
@@ -628,6 +643,7 @@ export class UIRenderer {
             <section class="detail-section">
               <h3 class="section-title">📚 Extended Description</h3>
               <p class="section-content">${description}</p>
+              ${srcLine('description')}
             </section>
           ` : ''}
 

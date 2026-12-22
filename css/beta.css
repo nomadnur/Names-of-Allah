@@ -128,3 +128,6 @@ textarea.beta-input { resize: vertical; }
   text-decoration: underline;
   cursor: pointer;
 }
+
+.section-source { margin: 6px 0 0; font-size: 0.8rem; color: var(--text-tertiary, var(--text-secondary)); }
+.section-source a { color: inherit; text-decoration: underline; }
