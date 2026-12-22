@@ -497,12 +497,60 @@ export class UIRenderer {
           ` : ''}
 
           ${(() => {
+            const renderSourcedPanel = (text, excerptAr, sources, labelEn, cls = '') => `
+              ${labelEn ? `<p class="section-meta" style="margin-bottom:0.45rem;font-size:0.85rem;opacity:0.82;"><em>${labelEn}</em></p>` : ''}
+              <p class="section-content ${cls}">${text}</p>
+              ${excerptAr ? `
+                <blockquote class="proof-text" style="margin-top:0.55rem;">
+                  <p class="proof-arabic" lang="ar" dir="rtl">${excerptAr}</p>
+                </blockquote>
+              ` : ''}
+              ${Array.isArray(sources) && sources.length ? `
+                <p class="section-meta" style="margin-top:0.35rem;font-size:0.85rem;opacity:0.8;">
+                  ${sources.map((s) => `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.citation || s.passage_id}</a>`).join(' · ')}
+                </p>
+              ` : ''}
+            `;
             const scholarTabs = [];
             if (hasGhazaliQuote) {
               scholarTabs.push({
                 id: 'ghazali',
                 label: 'Al-Ghazali',
-                html: `<p class="section-content ghazali-text">${name.ghazali_insight}</p>`,
+                html: renderSourcedPanel(
+                  name.ghazali_insight,
+                  name.ghazali_excerpt_ar,
+                  name.ghazali_sources,
+                  name.ghazali_label_en,
+                  'ghazali-text'
+                ),
+              });
+            }
+            if (name.scholar_insight?.translation_en) {
+              const si = name.scholar_insight;
+              scholarTabs.push({
+                id: 'scholar',
+                label: si.scholar_label || 'Classical Scholar',
+                html: renderSourcedPanel(
+                  si.translation_en,
+                  si.excerpt_ar,
+                  si.sources,
+                  si.label_en,
+                  'scholar-text'
+                ),
+              });
+            }
+            if (name.linguistic_meaning?.translation_en) {
+              const lm = name.linguistic_meaning;
+              scholarTabs.push({
+                id: 'linguistic',
+                label: `Linguistic Root (${lm.scholar_label || 'Lexicon'})`,
+                html: renderSourcedPanel(
+                  lm.translation_en,
+                  lm.excerpt_ar,
+                  lm.sources,
+                  lm.label_en,
+                  'linguistic-text'
+                ),
               });
             }
             if (hasJalilQuote) {
