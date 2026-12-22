@@ -33,6 +33,7 @@ const STATIC_ASSETS = [
   './js/config.js',
   './js/feedback.js',
   './js/account.js',
+  './js/scholars.js',
   './data/names.json',
   './data/situations.json',
   './data/videos.json',

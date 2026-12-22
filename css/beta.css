@@ -131,3 +131,26 @@ textarea.beta-input { resize: vertical; }
 
 .section-source { margin: 6px 0 0; font-size: 0.8rem; color: var(--text-tertiary, var(--text-secondary)); }
 .section-source a { color: inherit; text-decoration: underline; }
+
+/* Clear scholar and book references (js/scholars.js) */
+.cite-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent-gold, #C9A961);
+  border-radius: 0 10px 10px 0;
+  background: var(--bg-subtle, rgba(0,0,0,.03));
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+.cite-card strong { color: var(--text-primary); font-weight: 600; }
+.cite-years { font-weight: 400; }
+.cite-book a { color: inherit; text-decoration: underline; }
+.cite-kind { font-style: italic; }
+.cite-status { font-size: 0.78rem; color: var(--text-tertiary, var(--text-secondary)); }
+.section-source { margin-top: 8px; }
+.cite-label { display: block; font-size: 0.75rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--text-tertiary, var(--text-secondary)); }
+.section-source .cite-card { margin-top: 4px; }

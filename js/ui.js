@@ -45,6 +45,8 @@ export function unlockBodyScroll() {
   }
 }
 
+import { citeHTML } from './scholars.js';
+
 export class UIRenderer {
   constructor(dataManager) {
     this.dataManager = dataManager;
@@ -227,11 +229,9 @@ export class UIRenderer {
     // Source line for fields copied from the 21 Dec checked content (verified_sources in names.json)
     const esc = (t) => String(t || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const srcLine = (field) => {
-      const s = name.verified_sources && name.verified_sources[field];
-      if (!s || !s.author) return '';
-      const label = `${esc(s.author)}, <em>${esc(s.title)}</em>`;
-      const safeUrl = /^https:\/\//.test(s.url || '') ? s.url : '';
-      return `<p class="section-source">Source: ${safeUrl ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">${label}</a>` : label} · being checked</p>`;
+      const v = name.verified_sources && name.verified_sources[field];
+      if (!v || !v.author) return '';
+      return `<div class="section-source"><span class="cite-label">Based on</span>${citeHTML({ author: v.author, title: v.title, url: v.url, status: 'Being checked by scholars' })}</div>`;
     };
 
     const meaning = this.currentLanguage === 'en'
@@ -279,7 +279,7 @@ export class UIRenderer {
       usedSources.push(`Al-Ghazali, Al-Maqsad al-Asna${ghazaliRef ? `, ${ghazaliRef}` : ''}`);
     }
     if (hasJalilQuote) {
-      usedSources.push(`Abdul Aziz Al-Jalil, ولله الأسماء الحسنى فادعوه بها${jalilRef ? `, ${jalilRef}` : ''}`);
+      usedSources.push(`Shaykh 'Abd al-'Aziz al-Jalil, To Allah Belong the Most Beautiful Names${jalilRef ? `, ${jalilRef}` : ''}`);
     }
     if (hasNazmQuote) {
       usedSources.push(name.nazm_al_durar_insight.source_attribution || `Burhan al-Din al-Biqa'i, Nazm al-Durar (Turath ${name.nazm_al_durar_insight.turath_ref || '9098'})`);
@@ -312,26 +312,23 @@ export class UIRenderer {
                   <blockquote class="verification-quote classical-quote">
                     "${name.ghazali_insight}"
                   </blockquote>
-                  <p class="verification-quote-ref">— Abu Hamid al-Ghazali, <em>Al-Maqsad al-Asna</em> ${ghazaliRef ? `(${ghazaliRef})` : ''}</p>
+                  ${citeHTML({ author: 'al-Ghazali', turathId: 6465, page: ghazaliRef, kind: 'quote' })}
                 </div>
               ` : ''}
 
               ${hasJalilQuote ? `
                 <div class="verification-block">
-                  <h4 class="cite-header">💡 Shaykh Al-Jalil:</h4>
-                  <blockquote class="verification-quote classical-quote">
-                    "${name.al_jalil_commentary}"
-                  </blockquote>
-                  <p class="verification-quote-ref">— Abdul Aziz Al-Jalil, <em>ولله الأسماء الحسنى فادعوه بها</em> ${jalilRef ? `(${jalilRef})` : ''}</p>
+                  <h4 class="cite-header">💡 Summary based on Shaykh al-Jalil:</h4>
+                  <p class="section-content">${name.al_jalil_commentary}</p>
+                  ${citeHTML({ author: 'al-Jalil', title: "Wa lillahi al-asma' al-husna fa-d'uhu biha", page: jalilRef, kind: 'summary' })}
                 </div>
               ` : ''}
 
               ${hasNazmQuote ? `
                 <div class="verification-block">
-                  <h4 class="cite-header">🔍 Al-Biqa'i (Nazm al-Durar):</h4>
-                  <blockquote class="verification-quote classical-quote">
-                    "${name.nazm_al_durar_insight.note}"
-                  </blockquote>
+                  <h4 class="cite-header">🔍 Summary based on Imam al-Biqa'i:</h4>
+                  <p class="section-content">${name.nazm_al_durar_insight.note}</p>
+                  ${citeHTML({ author: "al-Biqa'i", turathId: 9098, url: name.nazm_al_durar_insight.turath_url, kind: 'summary' })}
                   <p class="verification-quote-ref">— ${name.nazm_al_durar_insight.source_attribution || "Burhan al-Din al-Biqa'i, Nazm al-Durar fi Tanasub al-Ayat wa-l-Suwar"} ${name.nazm_al_durar_insight.ayah ? `(${name.nazm_al_durar_insight.ayah_url ? `<a href="${name.nazm_al_durar_insight.ayah_url}" target="_blank" rel="noopener noreferrer">Ayah ${name.nazm_al_durar_insight.ayah}</a>` : `Ayah ${name.nazm_al_durar_insight.ayah}`})` : ''}</p>
                 </div>
               ` : ''}
@@ -346,13 +343,13 @@ export class UIRenderer {
                     <li><strong>Additional Quran mentions:</strong> ${name.secondary_quran_refs.map(r => `<a href="https://quran.com/${r.verse_key.replace(':', '/')}" target="_blank" rel="noopener noreferrer">${r.ref}</a> (${r.form})`).join('; ')}</li>
                   ` : ''}
                   ${hasGhazaliQuote ? `
-                    <li><strong>Al-Ghazali:</strong> <em>Al-Maqsad al-Asna fi Sharh Ma'ani Asma' Allah al-Husna</em> (${ghazaliRef || 'page not recorded'})</li>
+                    <li><strong>Imam al-Ghazali:</strong> <em>The Highest Aim: Explaining the Meanings of Allah's Beautiful Names</em> (al-Maqsad al-Asna) (${ghazaliRef || 'page not recorded'})</li>
                   ` : ''}
                   ${hasJalilQuote ? `
-                    <li><strong>Al-Jalil:</strong> <em>ولله الأسماء الحسنى فادعوه بها</em> (${jalilRef || 'page not recorded'})</li>
+                    <li><strong>Shaykh 'Abd al-'Aziz al-Jalil:</strong> <em>To Allah Belong the Most Beautiful Names, So Call on Him by Them</em> (Riyadh, 2008) (${jalilRef || 'page not recorded'})</li>
                   ` : ''}
                   ${hasNazmQuote ? `
-                    <li><strong>Al-Biqa'i:</strong> <em>Nazm al-Durar fi Tanasub al-Ayat wa-l-Suwar</em> (${name.nazm_al_durar_insight.turath_url ? `<a href="${name.nazm_al_durar_insight.turath_url}" target="_blank" rel="noopener noreferrer">Turath ${name.nazm_al_durar_insight.turath_ref || '9098'}</a>` : `Turath ${name.nazm_al_durar_insight.turath_ref || '9098'}`})</li>
+                    <li><strong>Imam al-Biqa'i:</strong> <em>Arranging the Pearls: How the Qur'an's Verses and Surahs Connect</em> (Nazm al-Durar) (${name.nazm_al_durar_insight.turath_url ? `<a href="${name.nazm_al_durar_insight.turath_url}" target="_blank" rel="noopener noreferrer">Turath ${name.nazm_al_durar_insight.turath_ref || '9098'}</a>` : `Turath ${name.nazm_al_durar_insight.turath_ref || '9098'}`})</li>
                   ` : ''}
                 </ul>
               </div>
@@ -513,7 +510,8 @@ export class UIRenderer {
           ` : ''}
 
           ${(() => {
-            const renderSourcedPanel = (text, excerptAr, sources, labelEn, cls = '') => `
+            const renderSourcedPanel = (text, excerptAr, sources, labelEn, cls = '', cite = '') => `
+              ${cite}
               ${labelEn ? `<p class="section-meta" style="margin-bottom:0.45rem;font-size:0.85rem;opacity:0.82;"><em>${labelEn}</em></p>` : ''}
               <p class="section-content ${cls}">${text}</p>
               ${excerptAr ? `
@@ -537,7 +535,8 @@ export class UIRenderer {
                   name.ghazali_excerpt_ar,
                   name.ghazali_sources,
                   name.ghazali_label_en,
-                  'ghazali-text'
+                  'ghazali-text',
+                  citeHTML({ author: 'al-Ghazali', turathId: 6465, kind: 'quote' })
                 ),
               });
             }
@@ -551,7 +550,8 @@ export class UIRenderer {
                   si.excerpt_ar,
                   si.sources,
                   si.label_en,
-                  'scholar-text'
+                  'scholar-text',
+                  citeHTML({ author: si.scholar_label, turathId: si.sources?.[0]?.turath_id, kind: 'quote' })
                 ),
               });
             }
@@ -565,23 +565,26 @@ export class UIRenderer {
                   lm.excerpt_ar,
                   lm.sources,
                   lm.label_en,
-                  'linguistic-text'
+                  'linguistic-text',
+                  citeHTML({ author: lm.scholar_label, turathId: lm.sources?.[0]?.turath_id, kind: 'quote' })
                 ),
               });
             }
             if (hasJalilQuote) {
               scholarTabs.push({
                 id: 'jalil',
-                label: 'Shaykh Al-Jalil',
-                html: `<p class="section-content jalil-text">${name.al_jalil_commentary}</p>`,
+                label: 'Al-Jalil (summary)',
+                html: `${citeHTML({ author: 'al-Jalil', title: "Wa lillahi al-asma' al-husna fa-d'uhu biha", kind: 'summary' })}
+                  <p class="section-content jalil-text">${name.al_jalil_commentary}</p>`,
               });
             }
             if (name.nazm_al_durar_insight?.note) {
               const nd = name.nazm_al_durar_insight;
               scholarTabs.push({
                 id: 'nazm',
-                label: "Al-Biqa'i — Nazm al-Durar",
+                label: "Al-Biqa'i (summary)",
                 html: `
+                  ${citeHTML({ author: "al-Biqa'i", turathId: 9098, url: nd.turath_url, kind: 'summary' })}
                   ${nd.ayah_arabic ? `
                     <blockquote class="proof-text proof-text-quran" style="margin-bottom:0.65rem;">
                       <p class="proof-translation">${nd.ayah_translation || ''}</p>
