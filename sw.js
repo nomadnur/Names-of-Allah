@@ -3,7 +3,7 @@
  * Offline-first caching strategy
  */
 
-const CACHE_VERSION = 'v1.33.1';
+const CACHE_VERSION = 'v1.34.0';
 const CACHE_NAME = `names-of-allah-${CACHE_VERSION}`;
 
 // Files to cache on install
@@ -34,7 +34,8 @@ const STATIC_ASSETS = [
   './js/feedback.js',
   './js/account.js',
   './js/scholars.js',
-  './data/names.json',
+  './data/app/names.json',
+  './data/app/gems.json',
   './data/situations.json',
   './data/videos.json',
   './assets/icons/icon-192.png?v=17',
@@ -49,9 +50,9 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       console.log('[Service Worker] Caching static assets');
-      // cache: 'reload' skips the browser's HTTP cache, so a new version
-      // never stores a stale copy of a file next to fresh ones
-      const requests = STATIC_ASSETS.map((url) => new Request(url, { cache: 'reload' }));
+      // cache: 'no-cache' asks the server if each file changed. A file the page
+      // has just loaded is not downloaded twice, and a stale copy is never kept.
+      const requests = STATIC_ASSETS.map((url) => new Request(url, { cache: 'no-cache' }));
       return cache.addAll(requests).catch((error) => {
         console.error('[Service Worker] Failed to cache:', error);
         // Continue even if some files fail
@@ -144,4 +145,23 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
+  if (event.data && event.data.type === 'SAVE_ALL_NAMES') {
+    event.waitUntil(saveAllNames());
+  }
 });
+
+// Save the full texts of all 99 Names for offline use, three at a time so the app stays quick.
+// Names already saved are skipped, so an interrupted download carries on next visit.
+async function saveAllNames() {
+  const cache = await caches.open(CACHE_NAME);
+  const queue = Array.from({ length: 99 }, (_, i) => `./data/app/${i + 1}.json`);
+  const worker = async () => {
+    while (queue.length) {
+      const url = queue.shift();
+      try {
+        if (!(await cache.match(url))) await cache.add(new Request(url, { cache: 'no-cache' }));
+      } catch (_) { /* offline or slow: try again next visit */ }
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+}

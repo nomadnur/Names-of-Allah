@@ -8,11 +8,12 @@ export class DataManager {
     this.names = [];
     this.videos = [];
     this.loaded = false;
+    this.details = new Map(); // Name number -> promise of its full texts
   }
 
   async loadNames() {
     try {
-      const response = await fetch('./data/names.json');
+      const response = await fetch('./data/app/names.json');
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -30,6 +31,30 @@ export class DataManager {
     }
   }
 
+  // The full texts and sources of one Name. Loaded once, when first needed.
+  loadDetail(index) {
+    const i = parseInt(index);
+    if (!this.details.has(i)) {
+      const job = fetch(`./data/app/${i}.json`)
+        .then((r) => { if (!r.ok) throw new Error(`HTTP error! status: ${r.status}`); return r.json(); })
+        .then((detail) => Object.assign(this.getNameByIndex(i), detail, { detailLoaded: true }));
+      job.catch(() => this.details.delete(i)); // let the next tap try again
+      this.details.set(i, job);
+    }
+    return this.details.get(i);
+  }
+
+  // Al-Biqa'i notes for the Qur'an Gems page and the home page shelf
+  loadGems() {
+    this.gemsJob ??= fetch('./data/app/gems.json')
+      .then((r) => { if (!r.ok) throw new Error(`HTTP error! status: ${r.status}`); return r.json(); })
+      .then((gems) => {
+        this.names.forEach((n) => { if (gems[n.index]) n.nazm_al_durar_insight ??= gems[n.index]; });
+      })
+      .catch((error) => { this.gemsJob = null; throw error; });
+    return this.gemsJob;
+  }
+
   // Videos are optional: the app works without them
   async loadVideos() {
     try {
@@ -45,7 +70,13 @@ export class DataManager {
 
   getVideosForName(index) {
     const indexNum = parseInt(index);
+    const own = this.getNameByIndex(indexNum)?.videos;
+    if (own) return own;
     return this.videos.filter(video => video.names.includes(indexNum));
+  }
+
+  hasVideo(name) {
+    return name.video_count > 0;
   }
 
   getVideosForSituation(situationId) {

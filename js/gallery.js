@@ -14,7 +14,7 @@ export class VideoGallery {
   render() {
     const videos = this.dataManager.videos;
     const names = this.dataManager.getAllNames()
-      .filter(name => this.dataManager.getVideosForName(name.index).length);
+      .filter(name => this.dataManager.hasVideo(name));
     const situationOnly = videos.filter(video => !video.names.length);
 
     this.container.innerHTML = `

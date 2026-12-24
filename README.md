@@ -46,7 +46,7 @@ A mobile-first Progressive Web App for learning and memorizing the 99 Beautiful 
 
 - **Pure Web Standards** — no frameworks, no build tools
 - HTML5, CSS3, JavaScript (ES6 modules)
-- Service Worker (offline-first, cache version `v1.33.1`)
+- Service Worker (offline-first, cache version `v1.34.0`)
 - LocalStorage (progress persistence)
 - Google Fonts: Inter + Scheherazade New (Arabic)
 

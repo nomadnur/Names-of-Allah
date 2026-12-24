@@ -162,3 +162,9 @@ textarea.beta-input { resize: vertical; }
 .source-quote summary { cursor: pointer; padding: 6px 0; text-decoration: underline; }
 .source-quote p { font-family: 'Scheherazade New', serif; font-size: 1.15rem; line-height: 2; color: var(--text-primary); }
 .source-line { margin: 4px 0 0; line-height: 1.5; }
+
+/* Shown while one Name's texts are loading */
+.modal-loading-body { padding: 48px 24px; text-align: center; }
+.modal-loading-arabic { font-family: 'Scheherazade New', serif; font-size: 2.6rem; line-height: 1.6; color: var(--text-primary); }
+.modal-loading-name { font-weight: 600; margin: 8px 0 20px; color: var(--text-primary); }
+.modal-loading-text { margin-bottom: 20px; color: var(--text-secondary); }

@@ -80,6 +80,7 @@ let sessionController = null; // Initialized after data loads
 let progressDashboard = null; // Initialized after data + session controller
 const situationsView = new SituationsView(dataManager, uiRenderer, document.getElementById('situationsContent'));
 const videoGallery = new VideoGallery(dataManager, uiRenderer, document.getElementById('videosContent'));
+let videosReady = Promise.resolve();
 const quranGemsView = new QuranGemsView(dataManager, uiRenderer, document.getElementById('quranGemsContent'));
 
 // ==================== DOM Elements ====================
@@ -164,6 +165,40 @@ function switchView(viewName, options = {}) {
     renderBrowse();
   }
 
+  // The page opens at once. Its content is drawn now, or as soon as it has loaded.
+  drawView(viewName, options);
+
+  // Close nav drawer
+  closeNav();
+
+  // Scroll to top — instant on touch devices (smooth scroll janks low-end phones)
+  window.scrollTo({ top: 0, behavior: window.matchMedia('(pointer: coarse)').matches ? 'auto' : 'smooth' });
+}
+
+const VIEW_NEEDS = { videos: 'videosContent', quranGems: 'quranGemsContent', situations: 'situationsContent', favorites: null, memorize: null, progress: null };
+const loadFor = {
+  videos: () => videosReady,
+  quranGems: () => dataManager.loadGems(),
+};
+const drawn = new Set();
+
+async function drawView(viewName, options = {}) {
+  if (!(viewName in VIEW_NEEDS)) return;
+  const box = VIEW_NEEDS[viewName] && document.getElementById(VIEW_NEEDS[viewName]);
+  if (!drawn.has(viewName)) {
+    if (box) box.innerHTML = '<p class="loading-text" role="status">Loading…</p>';
+    try {
+      await dataManager.ready;
+      await loadFor[viewName]?.();
+      drawn.add(viewName);
+    } catch (error) {
+      console.error('Could not load this page:', error);
+      if (box) box.innerHTML = '<p class="text-muted">This could not be loaded. Check your connection, then open this page again.</p>';
+      return;
+    }
+    if (state.currentView !== viewName) return; // the reader has moved on
+  }
+
   // Initialize memorization session if switching to memorize view
   if (viewName === 'memorize' && sessionController) {
     sessionController.init();
@@ -193,12 +228,6 @@ function switchView(viewName, options = {}) {
   if (viewName === 'progress' && progressDashboard) {
     progressDashboard.render();
   }
-
-  // Close nav drawer
-  closeNav();
-
-  // Scroll to top — instant on touch devices (smooth scroll janks low-end phones)
-  window.scrollTo({ top: 0, behavior: window.matchMedia('(pointer: coarse)').matches ? 'auto' : 'smooth' });
 }
 
 // ==================== PWA Install ====================
@@ -311,7 +340,7 @@ const BROWSE_FILTERS = {
   all: () => true,
   quran: n => n.source_type === 'quran',
   sunnah: n => n.source_type === 'sunnah',
-  videos: n => dataManager.getVideosForName(n.index).length > 0,
+  videos: n => dataManager.hasVideo(n),
 };
 const BROWSE_LABELS = {
   all: 'All sources',
@@ -353,15 +382,15 @@ function setBrowseFilter(filter) {
 // ==================== Load Names ====================
 async function loadNamesData() {
   const namesList = document.getElementById('namesList');
+  let failed = null;
 
   try {
     namesList.innerHTML = '<p class="loading-text">Loading names...</p>';
 
-    await Promise.all([
-      dataManager.loadNames(),
-      dataManager.loadVideos(),
-      situationsView.load().catch(() => {}),
-    ]);
+    // Only the list of Names is needed to start. The rest follows on its own.
+    await dataManager.loadNames();
+    videosReady = dataManager.loadVideos();
+    situationsView.load().catch(() => {});
     const names = dataManager.getAllNames();
     state.names = names;
 
@@ -386,6 +415,7 @@ async function loadNamesData() {
     }
 
   } catch (error) {
+    failed = error;
     namesList.innerHTML = `
       <div class="error-state">
         <p class="text-muted">Failed to load names. Please refresh the page.</p>
@@ -393,6 +423,7 @@ async function loadNamesData() {
       </div>
     `;
   }
+  if (failed) throw failed;
 }
 
 // ==================== Home Hadith Narrations ====================
@@ -640,7 +671,6 @@ function initHomepageStudio() {
     const n = dataManager.getNameByIndex(idx);
     if (!n) return;
     v1SpotIdx = n.index;
-    const vids = dataManager.getVideosForName(n.index);
     const proof = n.proof_quran || n.proof_hadith || 'Sunnah';
     const tr = document.getElementById('v1SpotTranslit');
     const mn = document.getElementById('v1SpotMeaning');
@@ -652,7 +682,7 @@ function initHomepageStudio() {
     if (mn) mn.textContent = n.english_meaning;
     if (iv) iv.textContent = n.when_to_invoke || n.aqeedah_belief || '';
     if (ar) ar.textContent = n.arabic;
-    if (rf) rf.textContent = `${proof} · ${vids.length} video${vids.length === 1 ? '' : 's'}`;
+    if (rf) rf.textContent = `${proof} · ${n.video_count} video${n.video_count === 1 ? '' : 's'}`;
     if (bt) bt.setAttribute('data-open-name', String(n.index));
   };
 
@@ -668,7 +698,7 @@ function initHomepageStudio() {
     if (tr) tr.textContent = `#${n.index} ${n.transliteration}`;
     if (mn) mn.textContent = n.english_meaning;
     if (ar) ar.textContent = n.arabic;
-    if (bx) bx.textContent = getLensText(n, v2ActiveLens);
+    fillLens(bx, n.index, v2ActiveLens, () => v2SpotIdx === n.index);
     if (bt) bt.setAttribute('data-open-name', String(n.index));
   };
 
@@ -685,7 +715,7 @@ function initHomepageStudio() {
     if (tr) tr.textContent = `#${n.index} ${n.transliteration}`;
     if (mn) mn.textContent = n.english_meaning;
     if (ar) ar.textContent = n.arabic;
-    if (bd) bd.textContent = getLensText(n, v4ActiveLens);
+    fillLens(bd, n.index, v4ActiveLens, () => v4SpotIdx === n.index);
     if (rf) rf.textContent = n.proof_quran || n.proof_hadith || 'Authenticated Sunnah';
     if (bt) bt.setAttribute('data-open-name', String(n.index));
   };
@@ -695,9 +725,21 @@ function initHomepageStudio() {
     return SPOTLIGHT_POOL[(pos + 1) % SPOTLIGHT_POOL.length];
   };
 
-  renderV1Spotlight(54);
-  renderV2Spotlight(90);
-  renderV4Spotlight(54);
+  // The page already holds the first Names; refresh them from the data when it arrives
+  dataManager.ready.then(() => {
+    renderV1Spotlight(v1SpotIdx);
+    renderV2Spotlight(v2SpotIdx);
+    renderV4Spotlight(v4SpotIdx);
+  }).catch(() => {});
+
+  // Prayer, dua and scholar texts load per Name; redraw the box when they arrive
+  const fillLens = (box, idx, lens, stillCurrent) => {
+    if (!box) return;
+    const n = dataManager.getNameByIndex(idx);
+    if (!n) return;
+    box.textContent = getLensText(n, lens);
+    if (!n.detailLoaded) dataManager.loadDetail(idx).then(() => { if (stillCurrent()) box.textContent = getLensText(n, lens); }).catch(() => {});
+  };
 
   document.getElementById('v1ShuffleBtn')?.addEventListener('click', () => {
     renderV1Spotlight(nextSpotlightFromPool(v1SpotIdx));
@@ -723,7 +765,8 @@ function initHomepageStudio() {
       v2ActiveLens = pill.getAttribute('data-v2-lens');
       document.querySelectorAll('[data-v2-lens]').forEach(p => p.classList.toggle('active', p === pill));
       const bx = document.getElementById('v2SpotLensBox');
-      if (bx) bx.textContent = getLensText(dataManager.getNameByIndex(v2SpotIdx), v2ActiveLens);
+      const lens = v2ActiveLens, idx = v2SpotIdx;
+      fillLens(bx, idx, lens, () => v2SpotIdx === idx && v2ActiveLens === lens);
     });
   });
 
@@ -733,7 +776,8 @@ function initHomepageStudio() {
       v4ActiveLens = tab.getAttribute('data-v4-lens');
       document.querySelectorAll('[data-v4-lens]').forEach(t => t.classList.toggle('active', t === tab));
       const bd = document.getElementById('v4SpotLensBody');
-      if (bd) bd.textContent = getLensText(dataManager.getNameByIndex(v4SpotIdx), v4ActiveLens);
+      const lens = v4ActiveLens, idx = v4SpotIdx;
+      fillLens(bd, idx, lens, () => v4SpotIdx === idx && v4ActiveLens === lens);
     });
   });
 
@@ -848,8 +892,15 @@ function initHomepageStudio() {
       const sitId = sitTrigger.getAttribute('data-open-situation');
       if (v1Drop) v1Drop.classList.add('hidden');
       switchView('situations', { skipSituationsRender: true });
-      await situationsView.load();
-      situationsView.renderSituation(sitId);
+      const box = document.getElementById('situationsContent');
+      if (!dataManager.loaded || !situationsView.loaded) box.innerHTML = '<p class="loading-text" role="status">Loading…</p>';
+      try {
+        await Promise.all([dataManager.ready, situationsView.load()]);
+        await videosReady;
+        if (state.currentView === 'situations') situationsView.renderSituation(sitId);
+      } catch (_) {
+        box.innerHTML = '<p class="text-muted">This could not be loaded. Check your connection, then try again.</p>';
+      }
       return;
     }
 
@@ -862,6 +913,7 @@ function initHomepageStudio() {
       const ayahKey = gemTrigger.getAttribute('data-open-gem-ayah') || '';
       if (v1Drop) v1Drop.classList.add('hidden');
       switchView('quranGems', { skipGemsRender: true });
+      try { await dataManager.ready; await dataManager.loadGems(); } catch (_) { return; }
       quranGemsView.buildGroups();
       quranGemsView.renderSurahDetail(surahNum, ayahKey);
       return;
@@ -875,6 +927,7 @@ function initHomepageStudio() {
       switchView('browse', { skipBrowseReset: true });
       const searchInput = document.getElementById('searchInput');
       if (searchInput) searchInput.value = '';
+      state.browseFilter = fType;
       setBrowseFilter(fType);
       return;
     }
@@ -954,18 +1007,11 @@ async function init() {
   // Check online status
   updateOnlineStatus();
 
-  // Load names data
-  await loadNamesData();
-
-  // Initialize session controller (after data is loaded)
-  sessionController = new SessionController(dataManager);
-  progressDashboard = new ProgressDashboard(sessionController.progress, dataManager, uiRenderer);
+  // Load the Names. Do not wait here: every button must work straight away.
+  dataManager.ready = loadNamesData();
 
   initHadithNarrations();
   initHomepageStudio();
-  renderHomepageGemsShelf();
-  updateStudioStats();
-
   initFeedback(feedbackContext);
   initAccount();
   document.getElementById('layoutFeedbackBtn')?.addEventListener('click', () => {
@@ -977,6 +1023,24 @@ async function init() {
 
   // Home screen is the main menu, so every visit starts there
   switchView('welcome');
+
+  dataManager.ready = dataManager.ready.then(() => {
+    // Initialize session controller (after data is loaded)
+    sessionController = new SessionController(dataManager);
+    progressDashboard = new ProgressDashboard(sessionController.progress, dataManager, uiRenderer);
+    updateStudioStats();
+  });
+
+  try {
+    await dataManager.ready;
+    await dataManager.loadGems();
+    renderHomepageGemsShelf();
+    // Then save every Name for offline use, quietly
+    await videosReady;
+    navigator.serviceWorker?.ready.then((reg) => reg.active?.postMessage({ type: 'SAVE_ALL_NAMES' }));
+  } catch (error) {
+    console.error('Some content did not load:', error);
+  }
 }
 
 // Start app

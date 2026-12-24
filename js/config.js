@@ -2,7 +2,7 @@
  * App settings for the beta. Change these here, not in the other files.
  */
 
-export const APP_VERSION = 'v1.33.1';
+export const APP_VERSION = 'v1.34.0';
 
 /**
  * Feedback: Google Apps Script web app URL (ends in /exec).

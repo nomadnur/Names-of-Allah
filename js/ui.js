@@ -195,7 +195,7 @@ export class UIRenderer {
 
     const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
     const isFavorite = favorites.includes(name.index);
-    const hasVideo = this.dataManager.getVideosForName(name.index).length > 0;
+    const hasVideo = this.dataManager.hasVideo(name);
     const source = name.source_type === 'quran' ? 'quran' : 'sunnah';
     const spoken = [
       source === 'quran' ? 'In the Quran' : 'In the Sunnah',
@@ -222,7 +222,52 @@ export class UIRenderer {
     `;
   }
 
-  showNameDetail(index) {
+  // Opens at once. If the full texts are not on the phone yet, a small loading card shows first.
+  async showNameDetail(index) {
+    const existing = this.dataManager.getNameByIndex(index);
+    if (existing?.detailLoaded) { this.renderNameDetail(index); return; }
+    if (document.querySelector('.modal-loading')) return;
+
+    const modal = document.createElement('div');
+    modal.className = 'modal modal-loading active';
+    modal.innerHTML = `
+      <div class="modal-overlay"></div>
+      <div class="modal-content" role="dialog" aria-modal="true" aria-label="Loading">
+        <div class="modal-loading-body">
+          <p class="modal-loading-arabic" lang="ar" dir="rtl">${existing?.arabic || ''}</p>
+          <p class="modal-loading-name">${existing?.transliteration || ''}</p>
+          <p class="modal-loading-text" role="status">Loading the texts and sources…</p>
+          <button type="button" class="btn btn-secondary">Close</button>
+        </div>
+      </div>`;
+    let closed = false;
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      document.removeEventListener('keydown', onKey);
+      modal.remove();
+      unlockBodyScroll();
+    };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    modal.querySelector('.modal-overlay').addEventListener('click', close);
+    modal.querySelector('button').addEventListener('click', close);
+    document.body.appendChild(modal);
+    lockBodyScroll();
+    try {
+      await this.dataManager.ready;
+      await this.dataManager.loadDetail(index);
+    } catch (error) {
+      console.error('Could not load this Name:', error);
+      modal.querySelector('.modal-loading-text').textContent = 'This could not be loaded. Check your connection, then close this and tap the Name again.';
+      return;
+    }
+    if (closed) return; // the reader closed it while it was loading
+    close();
+    this.renderNameDetail(index);
+  }
+
+  renderNameDetail(index) {
     const name = this.dataManager.getNameByIndex(index);
     if (!name) return;
 
