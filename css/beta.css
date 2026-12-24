@@ -154,3 +154,11 @@ textarea.beta-input { resize: vertical; }
 .section-source { margin-top: 8px; }
 .cite-label { display: block; font-size: 0.75rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--text-tertiary, var(--text-secondary)); }
 .section-source .cite-card { margin-top: 4px; }
+
+/* What each text is: direct translation, paraphrase, or still to be verified */
+.status-tag { display: inline-block; margin: 0 0 6px; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; line-height: 1.4; background: rgba(47, 100, 95, 0.12); color: var(--text-primary); }
+.status-tag.status-verify, .status-tag.status-advice { background: rgba(184, 134, 11, 0.16); }
+.source-quote { margin-top: 6px; }
+.source-quote summary { cursor: pointer; padding: 6px 0; text-decoration: underline; }
+.source-quote p { font-family: 'Scheherazade New', serif; font-size: 1.15rem; line-height: 2; color: var(--text-primary); }
+.source-line { margin: 4px 0 0; line-height: 1.5; }

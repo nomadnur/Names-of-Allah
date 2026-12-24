@@ -14,7 +14,7 @@ import { APP_VERSION, FEEDBACK_ENDPOINT } from './config.js';
 const QUEUE_KEY = 'noa_feedback_queue_v1';
 const VISIT_KEY = 'noa_feedback_visit';
 
-const lang = () => (localStorage.getItem('language') === 'ms' ? 'ms' : 'en');
+const lang = () => 'en'; // English only for this release (Nur, 24 Dec 2026)
 const L = (ms, en) => (lang() === 'ms' ? ms : en);
 
 const TAGS = [

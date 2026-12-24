@@ -69,7 +69,6 @@ export class DataManager {
       name.arabic.includes(query) ||
       name.transliteration.toLowerCase().includes(lowerQuery) ||
       name.english_meaning.toLowerCase().includes(lowerQuery) ||
-      name.bahasa_meaning?.toLowerCase().includes(lowerQuery) ||
       name.when_to_invoke?.toLowerCase().includes(lowerQuery)
     );
   }

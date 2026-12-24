@@ -66,7 +66,7 @@ applyTheme(localStorage.getItem('theme') || 'auto');
 // ==================== State Management ====================
 const state = {
   currentView: 'welcome',
-  language: localStorage.getItem('language') || 'en',
+  language: 'en', // English only for this release (Nur, 24 Dec 2026)
   theme: localStorage.getItem('theme') || 'auto',
   names: [],
   browseFilter: 'all',
@@ -780,8 +780,7 @@ function initHomepageStudio() {
       const matchedNames = dataManager.searchNames(q).slice(0, 5);
       const matchedSits = (situationsView.situations || []).filter(s =>
         s.title.toLowerCase().includes(lower) ||
-        s.category.toLowerCase().includes(lower) ||
-        (s.point && s.point.toLowerCase().includes(lower))
+        (situationsView.categories.find(c => c.id === s.category_id)?.title || '').toLowerCase().includes(lower)
       ).slice(0, 3);
 
       let html = '';
@@ -798,7 +797,7 @@ function initHomepageStudio() {
         html += '<div class="v1-drop-label v1-drop-label-sits">Life Situations</div>';
         matchedSits.forEach(s => {
           html += `<button type="button" class="v1-drop-item" data-open-situation="${s.id}">` +
-            `<span>🧭 <strong>${s.title}</strong> <span class="v1-drop-cat">(${s.category})</span></span>` +
+            `<span>🧭 <strong>${s.title}</strong> <span class="v1-drop-cat">(${situationsView.categories.find(c => c.id === s.category_id)?.title || ""})</span></span>` +
             `<span class="v1-drop-open">Open →</span>` +
           `</button>`;
         });

@@ -90,7 +90,9 @@
           "the_point": null,
           "source": null,
           "original_text": null
-        },
+        }
+      ],
+      "removed_24_dec": [
         {
           "index": 25,
           "link_type": "template",
@@ -150,14 +152,6 @@
           "original_text": null
         },
         {
-          "index": 48,
-          "link_type": "template",
-          "dataset_basis": "Invoke it whenever you feel uncertain about rizq and resources.",
-          "the_point": null,
-          "source": null,
-          "original_text": null
-        },
-        {
           "index": 77,
           "link_type": "template",
           "dataset_basis": "Invoke it whenever you feel uncertain about rizq and resources.",
@@ -167,6 +161,16 @@
         },
         {
           "index": 93,
+          "link_type": "template",
+          "dataset_basis": "Invoke it whenever you feel uncertain about rizq and resources.",
+          "the_point": null,
+          "source": null,
+          "original_text": null
+        }
+      ],
+      "removed_24_dec": [
+        {
+          "index": 48,
           "link_type": "template",
           "dataset_basis": "Invoke it whenever you feel uncertain about rizq and resources.",
           "the_point": null,
@@ -208,14 +212,6 @@
           "original_text": null
         },
         {
-          "index": 50,
-          "link_type": "specific",
-          "dataset_basis": "Trust in His ability to change your situation.",
-          "the_point": null,
-          "source": null,
-          "original_text": null
-        },
-        {
           "index": 34,
           "link_type": "template",
           "dataset_basis": "Invoke it whenever your heart longs for sakinah amidst worry.",
@@ -227,6 +223,16 @@
           "index": 79,
           "link_type": "template",
           "dataset_basis": "Use it whenever you place full trust in Allah's decree.",
+          "the_point": null,
+          "source": null,
+          "original_text": null
+        }
+      ],
+      "removed_24_dec": [
+        {
+          "index": 50,
+          "link_type": "specific",
+          "dataset_basis": "Trust in His ability to change your situation.",
           "the_point": null,
           "source": null,
           "original_text": null
@@ -282,14 +288,6 @@
       "notes": "Al-Akram link is about despair of forgiveness.",
       "names": [
         {
-          "index": 4,
-          "link_type": "specific",
-          "dataset_basis": "When seeking knowledge, when initiating a new project (like writing or reading), or when feeling unworthy or despairing of Allah's forgiveness.",
-          "the_point": null,
-          "source": null,
-          "original_text": null
-        },
-        {
           "index": 13,
           "link_type": "template",
           "dataset_basis": "Use it whenever you return to Allah seeking pardon.",
@@ -317,6 +315,16 @@
           "index": 47,
           "link_type": "template",
           "dataset_basis": "Use it whenever you return to Allah seeking pardon.",
+          "the_point": null,
+          "source": null,
+          "original_text": null
+        }
+      ],
+      "removed_24_dec": [
+        {
+          "index": 4,
+          "link_type": "specific",
+          "dataset_basis": "When seeking knowledge, when initiating a new project (like writing or reading), or when feeling unworthy or despairing of Allah's forgiveness.",
           "the_point": null,
           "source": null,
           "original_text": null
@@ -395,7 +403,9 @@
           "the_point": null,
           "source": null,
           "original_text": null
-        },
+        }
+      ],
+      "removed_24_dec": [
         {
           "index": 18,
           "link_type": "specific",
@@ -555,14 +565,6 @@
       "notes": "",
       "names": [
         {
-          "index": 97,
-          "link_type": "specific",
-          "dataset_basis": "Acknowledge that all you have is a gift from Him.",
-          "the_point": null,
-          "source": null,
-          "original_text": null
-        },
-        {
           "index": 23,
           "link_type": "template",
           "dataset_basis": "Invoke it whenever you give thanks for blessings entrusted to you.",
@@ -574,6 +576,16 @@
           "index": 37,
           "link_type": "template",
           "dataset_basis": "Invoke it whenever you give thanks for blessings entrusted to you.",
+          "the_point": null,
+          "source": null,
+          "original_text": null
+        }
+      ],
+      "removed_24_dec": [
+        {
+          "index": 97,
+          "link_type": "specific",
+          "dataset_basis": "Acknowledge that all you have is a gift from Him.",
           "the_point": null,
           "source": null,
           "original_text": null

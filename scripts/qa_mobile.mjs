@@ -129,15 +129,13 @@ async function gotoView(page, view) {
 
 async function main() {
   fs.mkdirSync(path.join(OUT_ROOT, label), { recursive: true });
-  // Use system Chrome when available (playwright cache build may not match).
-  let browser;
-  try {
-    browser = await chromium.launch({ channel: 'chrome' });
-  } catch {
-    browser = await chromium.launch();
-  }
+  // Always Playwright's own browser: system Chrome is managed by IT and must not be automated.
+  // PW_EXEC = path to a Playwright browser when the installed version differs.
+  const browser = await chromium.launch(process.env.PW_EXEC ? { executablePath: process.env.PW_EXEC } : {});
 
-  for (const vp of VIEWPORTS) {
+  // QA_VP=w360,L844 checks only those sizes, so sizes can run at the same time.
+  const only = process.env.QA_VP ? process.env.QA_VP.split(',') : null;
+  for (const vp of VIEWPORTS.filter((v) => !only || only.includes(v.name))) {
     const context = await browser.newContext({
       viewport: { width: vp.width, height: vp.height },
       deviceScaleFactor: 2,

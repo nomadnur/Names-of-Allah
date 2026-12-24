@@ -25,8 +25,9 @@ export class SituationsView {
     const response = await fetch('./data/situations.json');
     if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
     const data = await response.json();
-    this.categories = data.categories;
-    this.situations = data.situations;
+    // Categories on hold (current events) stay in the data but are not published
+    this.categories = data.categories.filter(c => !c.on_hold);
+    this.situations = data.situations.filter(s => this.categories.some(c => c.id === s.category_id));
     this.loaded = true;
   }
 
@@ -43,7 +44,7 @@ export class SituationsView {
   draftBanner() {
     return `
       <div class="situations-draft-banner" role="note">
-        Each situation links to Names using that Name's "when to invoke" notes.
+        We chose the Names for each situation. Scholars have not reviewed these links yet.
       </div>
     `;
   }
@@ -120,10 +121,10 @@ export class SituationsView {
     const cards = situation.names.map(link => {
       const name = this.dataManager.getNameByIndex(link.index);
       if (!name) return '';
-      const point = link.the_point
-        ? `<p class="situation-point">${escapeHtml(link.the_point)}</p>
-           ${link.source ? `<p class="situation-source">Source: ${escapeHtml(link.source)}</p>` : ''}`
-        : `<p class="situation-point situation-point-empty">Scholar explanation not added yet.</p>`;
+      const text = link.the_point || name.when_to_invoke;
+      if (!text) return '';
+      const point = `<p class="situation-point">${escapeHtml(text)}</p>
+        ${link.source ? `<p class="situation-source">Source: ${escapeHtml(link.source)}</p>` : '<span class="status-tag status-advice">Link suggested by us. Requires verification</span>'}`;
       return `
         <article class="situation-name" data-index="${name.index}">
           <div class="situation-name-head">
@@ -134,10 +135,6 @@ export class SituationsView {
             </div>
           </div>
           ${point}
-          <p class="situation-basis">
-            <span class="situation-link-type ${link.link_type}" title="${link.link_type === 'specific' ? 'The app note for this Name names this situation.' : 'The app note is a general sentence shared by several Names.'}">${link.link_type === 'specific' ? 'Specific link' : 'Weak link'}</span>
-            App note: "${escapeHtml(link.dataset_basis)}"
-          </p>
           <button class="card-action" aria-label="Explore ${escapeHtml(name.transliteration)}">
             <span>Explore this Name</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

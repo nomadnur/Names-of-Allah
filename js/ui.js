@@ -45,12 +45,12 @@ export function unlockBodyScroll() {
   }
 }
 
-import { citeHTML } from './scholars.js';
+import { citeHTML, getScholar, getBook } from './scholars.js';
 
 export class UIRenderer {
   constructor(dataManager) {
     this.dataManager = dataManager;
-    this.currentLanguage = localStorage.getItem('language') || 'en';
+    this.currentLanguage = 'en'; // English only for this release (Nur, 24 Dec 2026)
     this.quranAyahCache = this.loadQuranAyahCache();
   }
 
@@ -226,12 +226,32 @@ export class UIRenderer {
     const name = this.dataManager.getNameByIndex(index);
     if (!name) return;
 
-    // Source line for fields copied from the 21 Dec checked content (verified_sources in names.json)
+    // Every text says what it is, and links to the passage behind it.
+    // Data: name.field_status and name.verified_sources (scripts/apply_sources_2026_12_24.py)
     const esc = (t) => String(t || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const STATUS_TEXT = {
+      direct: 'Direct translation',
+      paraphrase: 'Paraphrased from this source',
+      advice: 'Our advice, based on this source. Requires verification',
+      verify: 'Paraphrased. Requires verification',
+    };
+    const statusTag = (field) => {
+      const s = name.field_status?.[field]?.s;
+      return STATUS_TEXT[s] ? `<span class="status-tag status-${s}">${STATUS_TEXT[s]}</span>` : '';
+    };
+    const arabicQuote = (quote) => (quote
+      ? `<details class="source-quote"><summary>Show the Arabic source text</summary><p lang="ar" dir="rtl">${esc(quote)}</p></details>`
+      : '');
     const srcLine = (field) => {
-      const v = name.verified_sources && name.verified_sources[field];
-      if (!v || !v.author) return '';
-      return `<div class="section-source"><span class="cite-label">Based on</span>${citeHTML({ author: v.author, title: v.title, url: v.url, status: 'Being checked by scholars' })}</div>`;
+      const v = name.verified_sources?.[field];
+      // One short line per section. The full scholar and book details are in Scholarly Insights.
+      const line = (src) => {
+        const page = src.page ? `, ${src.volume ? `vol. ${src.volume}, ` : ''}p. ${src.page}` : '';
+        const book = getBook({ title: src.title, author: src.author });
+        return `<a href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(getScholar(src.author)?.name || src.author)}, <em>${esc(book?.tr || src.title)}</em>${page}</a>`;
+      };
+      const list = (v?.sources || []).map(line).join('; ');
+      return `<div class="section-source">${statusTag(field)}${list ? `<p class="source-line">Source: ${list}</p>` : ''}${arabicQuote(v?.quote_ar)}</div>`;
     };
 
     const meaning = this.currentLanguage === 'en'
@@ -248,12 +268,12 @@ export class UIRenderer {
     const quranRefInfo = this.parseQuranReference(name.proof_quran);
     const sunnahRefUrl = this.buildSunnahUrl(name);
 
-    // Parse references to find specific locators if present
-    const refParts = name.source_reference ? name.source_reference.split(';').map(p => p.trim()) : [];
-    // Keep only the page part ("p. 68-72"); the author and book are written out below
-    const pageOf = (ref) => (ref.match(/p{1,2}\.\s*[\d\s,–-]+\d/i) || [''])[0].trim();
-    const ghazaliRef = pageOf(refParts.find(p => p.toLowerCase().includes('ghazali') || p.toLowerCase().includes('maqsad')) || '');
-    const jalilRef = pageOf(refParts.find(p => p.toLowerCase().includes('jalil') || p.toLowerCase().includes('جليل')) || '');
+    // Exact pages, from the linked passages
+    const pages = (list) => [...new Set((list || []).map((x) => x.printed_page ?? x.page).filter(Boolean))].join(', ');
+    const ghazaliRef = pages(name.ghazali_sources) ? `p. ${pages(name.ghazali_sources)}` : '';
+    const jalilSource = name.verified_sources?.al_jalil_commentary;
+    const jalilRef = pages(jalilSource?.sources) ? `p. ${pages(jalilSource.sources)}` : '';
+    const jalilUrl = jalilSource?.sources?.[0]?.url || '';
 
     // Rigorous academic verification auditing: only cite if an exact excerpt exists in the data
     let verificationHTML = '';
@@ -320,7 +340,7 @@ export class UIRenderer {
                 <div class="verification-block">
                   <h4 class="cite-header">💡 Summary based on Shaykh al-Jalil:</h4>
                   <p class="section-content">${name.al_jalil_commentary}</p>
-                  ${citeHTML({ author: 'al-Jalil', title: "Wa lillahi al-asma' al-husna fa-d'uhu biha", page: jalilRef, kind: 'summary' })}
+                  ${citeHTML({ author: 'al-Jalil', title: "Wa lillahi al-asma' al-husna fa-d'uhu biha", url: jalilUrl, page: jalilRef, kind: 'summary' })}
                 </div>
               ` : ''}
 
@@ -407,6 +427,7 @@ export class UIRenderer {
           <div class="name-detail-meta">
             <p class="detail-transliteration">${name.transliteration}</p>
             <p class="detail-meaning">${meaning}</p>
+            ${name.field_status?.meaning?.s === 'verify' ? statusTag('meaning') : ''}
           </div>
 
           <div class="section-divider"></div>
@@ -455,9 +476,11 @@ export class UIRenderer {
               ` : ''}
               ${name.proof_hadith ? `
                 <blockquote class="proof-text">
-                  ${name.proof_text ? `<p class="proof-translation">${name.proof_text}</p>` : ''}
+                  ${name.proof_hadith_text ? `<p class="proof-translation">${name.proof_hadith_text}</p>` : ''}
+                  ${name.proof_hadith_ar ? `<p class="proof-arabic" lang="ar" dir="rtl">${name.proof_hadith_ar}</p>` : ''}
+                  ${name.field_status?.proof_hadith?.s === 'verify' ? '<span class="status-tag status-verify">Requires verification</span>' : ''}
                   <cite>
-                    <span>${name.proof_hadith}</span>
+                    <span>${name.proof_hadith}${name.proof_hadith_grade ? ` · Graded ${name.proof_hadith_grade === "Da'if" ? "da'if (weak)" : 'sahih (authentic)'}` : ''}</span>
                     ${sunnahRefUrl ? `
                       <a class="sunnah-link" href="${sunnahRefUrl}" target="_blank" rel="noopener noreferrer">
                         Open on Sunnah.com
@@ -466,6 +489,14 @@ export class UIRenderer {
                   </cite>
                 </blockquote>
               ` : ''}
+            </section>
+          ` : ''}
+
+          ${description ? `
+            <section class="detail-section">
+              <h3 class="section-title">📚 What the Name Means</h3>
+              <p class="section-content">${description}</p>
+              ${srcLine('description')}
             </section>
           ` : ''}
 
@@ -511,6 +542,7 @@ export class UIRenderer {
 
           ${(() => {
             const renderSourcedPanel = (text, excerptAr, sources, labelEn, cls = '', cite = '') => `
+              <span class="status-tag status-direct">${STATUS_TEXT.direct}</span>
               ${cite}
               ${labelEn ? `<p class="section-meta" style="margin-bottom:0.45rem;font-size:0.85rem;opacity:0.82;"><em>${labelEn}</em></p>` : ''}
               <p class="section-content ${cls}">${text}</p>
@@ -574,8 +606,10 @@ export class UIRenderer {
               scholarTabs.push({
                 id: 'jalil',
                 label: 'Al-Jalil (summary)',
-                html: `${citeHTML({ author: 'al-Jalil', title: "Wa lillahi al-asma' al-husna fa-d'uhu biha", kind: 'summary' })}
-                  <p class="section-content jalil-text">${name.al_jalil_commentary}</p>`,
+                html: `${statusTag('al_jalil_commentary')}
+                  ${citeHTML({ author: 'al-Jalil', title: "Wa lillahi al-asma' al-husna fa-d'uhu biha", url: jalilUrl, page: jalilRef, kind: 'summary' })}
+                  <p class="section-content jalil-text">${name.al_jalil_commentary}</p>
+                  ${arabicQuote(jalilSource?.quote_ar)}`,
               });
             }
             if (name.nazm_al_durar_insight?.note) {
@@ -584,6 +618,7 @@ export class UIRenderer {
                 id: 'nazm',
                 label: "Al-Biqa'i (summary)",
                 html: `
+                  ${statusTag('nazm_al_durar_insight')}
                   ${citeHTML({ author: "al-Biqa'i", turathId: 9098, url: nd.turath_url, kind: 'summary' })}
                   ${nd.ayah_arabic ? `
                     <blockquote class="proof-text proof-text-quran" style="margin-bottom:0.65rem;">
@@ -600,6 +635,7 @@ export class UIRenderer {
                     </blockquote>
                   ` : ''}
                   <p class="section-content">${nd.note}</p>
+                  ${arabicQuote(nd.quote_ar)}
                   <p class="section-meta" style="margin-top:0.35rem;font-size:0.85rem;opacity:0.8;">
                     ${nd.ayah_url ? `<a href="${nd.ayah_url}" target="_blank" rel="noopener noreferrer">Ayah ${nd.ayah}</a>` : `Ayah ${nd.ayah}`} ·
                     <a href="${nd.turath_url}" target="_blank" rel="noopener noreferrer">
@@ -641,14 +677,6 @@ export class UIRenderer {
               </section>
             `;
           })()}
-
-          ${description ? `
-            <section class="detail-section">
-              <h3 class="section-title">📚 Extended Description</h3>
-              <p class="section-content">${description}</p>
-              ${srcLine('description')}
-            </section>
-          ` : ''}
 
           ${verificationHTML}
 

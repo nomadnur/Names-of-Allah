@@ -16,7 +16,7 @@ const PROG_KEY = 'namesOfAllah_progress';
 const SIGNED_IN_HINT = 'noa_signed_in';
 const RELOAD_GUARD = 'noa_sync_reloaded';
 
-const lang = () => (localStorage.getItem('language') === 'ms' ? 'ms' : 'en');
+const lang = () => 'en'; // English only for this release (Nur, 24 Dec 2026)
 const L = (ms, en) => (lang() === 'ms' ? ms : en);
 
 export const isAccountConfigured = () => Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
