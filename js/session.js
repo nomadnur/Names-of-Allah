@@ -5,6 +5,7 @@
 
 import { MemorizationEngine } from './memorization.js';
 import { ProgressTracker } from './progress.js';
+import { esc, shortTagHTML } from './labels.js';
 
 export class SessionController {
   constructor(dataManager) {
@@ -202,7 +203,7 @@ export class SessionController {
     this.elements.cardArabic.textContent = name.arabic;
     this.elements.cardTransliteration.textContent = name.transliteration;
     this.elements.cardMeaning.textContent = name.english_meaning;
-    this.elements.cardContext.textContent = name.when_to_invoke || name.aqeedah_belief?.substring(0, 150) + '...';
+    this.elements.cardContext.innerHTML = name.when_to_invoke ? `${esc(name.when_to_invoke)} ${shortTagHTML(name, 'when_to_invoke')}` : '';
 
     // Show each button's real next review for this Name's current level
     this.updateIntervalLabels(nameIndex);

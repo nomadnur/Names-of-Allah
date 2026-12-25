@@ -1,3 +1,5 @@
+import { statusOf, tagHTML } from './labels.js';
+
 /**
  * Qur'an Gems Module - Names of Allah PWA
  * "Qur'an Gems": Surah grid -> Surah Ayahs & Names (Al-Biqa'i's Nazm al-Durar)
@@ -226,7 +228,7 @@ export class QuranGemsView {
           ${ayah.ayahUrl ? `<a class="quran-link" href="${escapeHtml(ayah.ayahUrl)}" target="_blank" rel="noopener noreferrer">Open on Quran.com</a>` : ''}
         </div>
         ${ayah.ayahArabic ? `<p class="proof-arabic gems-ayah-arabic" lang="ar" dir="rtl">${escapeHtml(ayah.ayahArabic)}</p>` : ''}
-        ${ayah.ayahTranslation ? `<p class="proof-translation gems-ayah-translation">${escapeHtml(ayah.ayahTranslation)}</p>` : ''}
+        ${ayah.ayahTranslation ? `<p class="proof-translation gems-ayah-translation">${escapeHtml(ayah.ayahTranslation)}</p><p class="translation-credit">Translation: Saheeh International</p>` : ''}
         <div class="gems-entries">
           ${ayah.entries.map(({ name, nd }) => `
             <div class="gems-entry">
@@ -238,6 +240,7 @@ export class QuranGemsView {
                 </button>
               </div>
               <p class="gems-entry-note">${escapeHtml(nd.note)}</p>
+              ${tagHTML(statusOf(name, 'nazm_al_durar_insight'))}
               <p class="gems-entry-meta">
                 ${nd.turath_url
                   ? `<a href="${escapeHtml(nd.turath_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(nd.source_attribution || `Turath ${nd.turath_ref || '9098'}`)}</a>`

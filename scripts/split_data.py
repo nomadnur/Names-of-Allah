@@ -18,10 +18,14 @@ core, gems = [], {}
 for n in names:
     i = n['index']; n = {k: v for k, v in n.items() if v not in (None, '', [], {}) and not k.endswith('_ms') and k not in SKIP}
     n['field_status'] = {f: {'s': s['s']} for f, s in n['field_status'].items()}
+    # With linked passages, the joined quote is not needed in the app
+    for v in [*n.get('verified_sources', {}).values(), n.get('nazm_al_durar_insight') or {}]:
+        if v.get('passages'): v.pop('quote_ar', None)
     mine = [v for v in videos if i in v['names']]
-    core.append({**{k: n[k] for k in CORE if k in n}, 'video_count': len(mine)})
+    # Status travels with the short texts, so the home page and flashcards can label them
+    core.append({**{k: n[k] for k in CORE if k in n}, 'video_count': len(mine), 'field_status': {f: n['field_status'][f] for f in ('when_to_invoke', 'aqeedah_belief', 'nazm_al_durar_insight') if f in n['field_status']}})
     put(f'{i}.json', {**{k: v for k, v in n.items() if k not in CORE}, 'videos': mine})
-    if n.get('nazm_al_durar_insight'): gems[i] = {k: v for k, v in n['nazm_al_durar_insight'].items() if k != 'quote_ar'}
+    if n.get('nazm_al_durar_insight'): gems[i] = {k: v for k, v in n['nazm_al_durar_insight'].items() if k not in ('quote_ar', 'passages')}
 put('names.json', core); put('gems.json', gems)
 z = [p.stat().st_size for p in O.glob('[0-9]*.json')]
 print('first file', (O / 'names.json').stat().st_size, '| gems', (O / 'gems.json').stat().st_size, '| one Name: average', sum(z) // len(z), 'largest', max(z), '| files', len(list(O.iterdir())))

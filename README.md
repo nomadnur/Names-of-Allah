@@ -46,7 +46,7 @@ A mobile-first Progressive Web App for learning and memorizing the 99 Beautiful 
 
 - **Pure Web Standards** — no frameworks, no build tools
 - HTML5, CSS3, JavaScript (ES6 modules)
-- Service Worker (offline-first, cache version `v1.34.0`)
+- Service Worker (offline-first, cache version `v1.36.0`)
 - LocalStorage (progress persistence)
 - Google Fonts: Inter + Scheherazade New (Arabic)
 
@@ -108,7 +108,7 @@ Currently hosted on nurahmadfurlong.com. To deploy to any static host (Netlify, 
 
 ---
 
-**Version:** 1.29.0 | **Last updated:** 2026-11-16
+**Version:** 1.36.0 | **Last updated:** 2026-12-25
 
 ## Beta: feedback and sign-in (v1.31.0, 22 Dec 2026)
 

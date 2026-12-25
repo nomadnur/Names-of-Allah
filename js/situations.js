@@ -1,3 +1,5 @@
+import { tagHTML } from './labels.js';
+
 /**
  * Situations Module - Names of Allah PWA
  * "Find Your Situation": category -> situation -> relevant Names
@@ -124,7 +126,7 @@ export class SituationsView {
       const text = link.the_point || name.when_to_invoke;
       if (!text) return '';
       const point = `<p class="situation-point">${escapeHtml(text)}</p>
-        ${link.source ? `<p class="situation-source">Source: ${escapeHtml(link.source)}</p>` : '<span class="status-tag status-advice">Link suggested by us. Requires verification</span>'}`;
+        ${link.source ? `<p class="situation-source">Source: ${escapeHtml(link.source)}</p>` : tagHTML('inferred')}`;
       return `
         <article class="situation-name" data-index="${name.index}">
           <div class="situation-name-head">

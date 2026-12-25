@@ -168,3 +168,16 @@ textarea.beta-input { resize: vertical; }
 .modal-loading-arabic { font-family: 'Scheherazade New', serif; font-size: 2.6rem; line-height: 1.6; color: var(--text-primary); }
 .modal-loading-name { font-weight: 600; margin: 8px 0 20px; color: var(--text-primary); }
 .modal-loading-text { margin-bottom: 20px; color: var(--text-secondary); }
+
+/* Inferred text: no explicit reference (Nur, 25 Dec 2026) */
+.status-tag.status-inferred { background: rgba(184, 134, 11, 0.16); }
+.source-quote p.source-quote-en { font-family: inherit; font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary); }
+.translation-credit { margin: 4px 0 0; font-size: 0.75rem; color: var(--text-tertiary, var(--text-secondary)); }
+.bento-worship-box .status-tag, .v1-spotlight-invoke .status-tag { display: table; margin: 8px 0 0; color: inherit; background: rgba(255, 255, 255, 0.16); }
+.v4-lens-body .status-tag, .card-content .context .status-tag { display: table; margin: 8px auto 0; }
+
+/* One passage = Arabic, English and its own link */
+.source-passage { padding: 8px 0; text-align: start; }
+.source-passage + .source-passage { border-top: 1px solid var(--border-light, rgba(0, 0, 0, .1)); }
+.source-quote .source-passage-link { font-family: inherit; font-size: 0.8rem; line-height: 1.5; margin: 4px 0 0; color: var(--text-secondary); }
+.source-passage-link a { color: inherit; text-decoration: underline; }

@@ -11,6 +11,7 @@ import { SituationsView } from './situations.js';
 import { VideoGallery } from './gallery.js';
 import { QuranGemsView } from './quranGems.js';
 import { initFeedback, openFeedback } from './feedback.js';
+import { esc, shortTagHTML } from './labels.js';
 import { initAccount } from './account.js';
 
 // ==================== Theme ====================
@@ -659,12 +660,20 @@ function initHomepageStudio() {
 
   const getLensText = (nameObj, lens) => {
     if (!nameObj) return '';
-    if (lens === 'meaning' || lens === 'aqeedah') return nameObj.aqeedah_belief || nameObj.description_en || nameObj.english_meaning;
+    if (lens === 'meaning' || lens === 'aqeedah') return nameObj.aqeedah_belief || nameObj.english_meaning;
     if (lens === 'when_to_invoke' || lens === 'invoke') return nameObj.when_to_invoke || nameObj.description_en;
-    if (lens === 'in_salah' || lens === 'salah') return nameObj.salah_usage || nameObj.when_to_invoke;
-    if (lens === 'in_dua' || lens === 'dua') return nameObj.dua_usage || nameObj.when_to_invoke;
-    if (lens === 'al_ghazali' || lens === 'ghazali') return nameObj.ghazali_insight || nameObj.al_jalil_commentary || nameObj.aqeedah_belief;
+    if (lens === 'in_salah' || lens === 'salah') return nameObj.salah_usage || (nameObj.detailLoaded ? '' : 'Loading…');
+    if (lens === 'in_dua' || lens === 'dua') return nameObj.dua_usage || (nameObj.detailLoaded ? '' : 'Loading…');
+    // Never show another text under al-Ghazali's name
+    if (lens === 'al_ghazali' || lens === 'ghazali') return nameObj.ghazali_insight || (nameObj.detailLoaded ? 'Al-Ghazali has no text on this Name in our source. Open the Name to read another scholar.' : 'Loading…');
     return nameObj.when_to_invoke || nameObj.english_meaning;
+  };
+  const LENS_FIELD = { meaning: 'aqeedah_belief', aqeedah: 'aqeedah_belief', when_to_invoke: 'when_to_invoke', invoke: 'when_to_invoke', in_salah: 'salah_usage', salah: 'salah_usage', in_dua: 'dua_usage', dua: 'dua_usage', al_ghazali: 'ghazali_insight', ghazali: 'ghazali_insight' };
+  // Text plus its label. A label is left out only when there is no text to label.
+  const lensHTML = (n, lens) => {
+    const field = LENS_FIELD[lens] || 'when_to_invoke';
+    const text = esc(getLensText(n, lens));
+    return field === 'ghazali_insight' && !n.ghazali_insight ? text : `${text} ${shortTagHTML(n, field)}`;
   };
 
   const renderV1Spotlight = (idx) => {
@@ -680,7 +689,9 @@ function initHomepageStudio() {
     const bt = document.getElementById('v1SpotExplore');
     if (tr) tr.textContent = `#${n.index} ${n.transliteration}`;
     if (mn) mn.textContent = n.english_meaning;
-    if (iv) iv.textContent = n.when_to_invoke || n.aqeedah_belief || '';
+    if (iv) iv.textContent = n.when_to_invoke || '';
+    const lb = document.getElementById('v1SpotLabel'); // outside the text, which is cut to two lines
+    if (lb) lb.innerHTML = shortTagHTML(n, 'when_to_invoke');
     if (ar) ar.textContent = n.arabic;
     if (rf) rf.textContent = `${proof} · ${n.video_count} video${n.video_count === 1 ? '' : 's'}`;
     if (bt) bt.setAttribute('data-open-name', String(n.index));
@@ -737,8 +748,8 @@ function initHomepageStudio() {
     if (!box) return;
     const n = dataManager.getNameByIndex(idx);
     if (!n) return;
-    box.textContent = getLensText(n, lens);
-    if (!n.detailLoaded) dataManager.loadDetail(idx).then(() => { if (stillCurrent()) box.textContent = getLensText(n, lens); }).catch(() => {});
+    box.innerHTML = lensHTML(n, lens);
+    if (!n.detailLoaded) dataManager.loadDetail(idx).then(() => { if (stillCurrent()) box.innerHTML = lensHTML(n, lens); }).catch(() => {});
   };
 
   document.getElementById('v1ShuffleBtn')?.addEventListener('click', () => {
@@ -973,6 +984,7 @@ function renderHomepageGemsShelf() {
         <div>
           <span class="v1-sit-cat">${escape(nd.ayah_ref || `Ayah ${nd.ayah}`)}</span>
           <h4 class="v1-sit-title v1-gem-note">${escape(nd.note)}</h4>
+          ${shortTagHTML(n, 'nazm_al_durar_insight')}
         </div>
         <div class="v1-sit-names-preview">
           <div class="v1-sit-ar-chips">

@@ -3,7 +3,7 @@
  * Offline-first caching strategy
  */
 
-const CACHE_VERSION = 'v1.34.0';
+const CACHE_VERSION = 'v1.36.0';
 const CACHE_NAME = `names-of-allah-${CACHE_VERSION}`;
 
 // Files to cache on install
@@ -34,6 +34,7 @@ const STATIC_ASSETS = [
   './js/feedback.js',
   './js/account.js',
   './js/scholars.js',
+  './js/labels.js',
   './data/app/names.json',
   './data/app/gems.json',
   './data/situations.json',
